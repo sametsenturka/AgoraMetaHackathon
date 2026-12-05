@@ -97,8 +97,9 @@ export function project(input: ProjectionInputs, days: number): Projection {
     high.push(scoreAfter(input.score, input.dayScore + input.spread, n));
   }
   const score = expected[days];
-  const weightChange =
-    input.kcal !== null && input.kcalTarget !== null && input.weightKg !== null ? ((input.kcal - input.kcalTarget) * days) / KCAL_PER_KG : null;
+  // The daily gap is capped at ±1000 kcal (about 0.9 kg a week): one heavy day repeated for months is not a real trend.
+  const gap = input.kcal !== null && input.kcalTarget !== null ? Math.max(-1000, Math.min(1000, input.kcal - input.kcalTarget)) : null;
+  const weightChange = gap !== null && input.weightKg !== null ? (gap * days) / KCAL_PER_KG : null;
   // Resting heart rate drifts down with regular activity: up to −1 bpm a week at or above the step target, capped at −6.
   const activeShare = input.steps !== null ? clamp01(input.steps / 8000) : input.exerciseMin !== null ? clamp01(input.exerciseMin / 30) : null;
   const hrChange = input.restingHr !== null && activeShare !== null ? -Math.min(6, (days / 7) * activeShare * (activeShare >= 0.75 ? 1 : 0.3)) : null;
