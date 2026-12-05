@@ -33,7 +33,7 @@ const BAR = [
   ['#E6E7E9', 0.7],
   ['#C0C2C5', 1],
 ] as const;
-const LABEL = '#A4A7AB';
+export const LABEL = '#A4A7AB';
 const LABEL_DIM = '#6F7277';
 const TAG_TEXT = '#E6E7E9';
 
@@ -78,9 +78,9 @@ function roundRect(x: number, y: number, w: number, h: number, r: number): strin
 const stops = (list: readonly (readonly [string, number])[]) => list.map(([color, offset]) => <Stop key={offset} offset={offset} stopColor={color} />);
 
 /** Background, brushing, edge highlights and sheen, drawn at the card's real size. */
-function Surface({ w, h }: { w: number; h: number }) {
+export function Surface({ w, h, radius = RADIUS }: { w: number; h: number; radius?: number }) {
   const id = useSvgId();
-  const shape = roundRect(0, 0, w, h, RADIUS);
+  const shape = roundRect(0, 0, w, h, radius);
   // The sheen layer is the card grown by 40% on every side and moved left by 14% of its own width.
   const sheen = { x: -0.4 * w - 0.14 * 1.8 * w, y: -0.4 * h, w: 1.8 * w, h: 1.8 * h };
   // 1px lines every 4px: white at x+0.5, black at x+1.5. One path per color keeps it cheap.
@@ -106,9 +106,9 @@ function Surface({ w, h }: { w: number; h: number }) {
         <Path d={brush(0.5)} stroke={C.white} strokeOpacity={0.035} strokeWidth={1} />
         <Path d={brush(1.5)} stroke={C.ink} strokeOpacity={0.05} strokeWidth={1} />
         {/* Inset edges: a faint 1px ring, a dark bottom line and a bright top line (each the card minus itself shifted 1px). */}
-        <Rect x={0.5} y={0.5} width={w - 1} height={h - 1} rx={RADIUS - 0.5} fill="none" stroke={C.white} strokeOpacity={0.06} strokeWidth={1} />
-        <Path d={shape + roundRect(0, -1, w, h, RADIUS)} fillRule="evenodd" fill={C.ink} fillOpacity={0.6} />
-        <Path d={shape + roundRect(0, 1, w, h, RADIUS)} fillRule="evenodd" fill={C.white} fillOpacity={0.18} />
+        <Rect x={0.5} y={0.5} width={w - 1} height={h - 1} rx={radius - 0.5} fill="none" stroke={C.white} strokeOpacity={0.06} strokeWidth={1} />
+        <Path d={shape + roundRect(0, -1, w, h, radius)} fillRule="evenodd" fill={C.ink} fillOpacity={0.6} />
+        <Path d={shape + roundRect(0, 1, w, h, radius)} fillRule="evenodd" fill={C.white} fillOpacity={0.18} />
         <Rect x={sheen.x} y={sheen.y} width={sheen.w} height={sheen.h} fill={`url(#${id}sheen)`} />
       </G>
     </Svg>
@@ -119,7 +119,7 @@ function Surface({ w, h }: { w: number; h: number }) {
  * Text filled with the vertical metal gradient and a 1px dark drop shadow. An invisible copy takes
  * the space in the layout; the SVG draws over it.
  */
-function MetalText({ text, size, lineHeight, weight, letterSpacing }: { text: string; size: number; lineHeight: number; weight: Weight; letterSpacing: number }) {
+export function MetalText({ text, size, lineHeight, weight, letterSpacing }: { text: string; size: number; lineHeight: number; weight: Weight; letterSpacing: number }) {
   const id = useSvgId();
   const [width, setWidth] = useState(0);
   const font = { fontFamily: F[weight], fontSize: size, letterSpacing };
@@ -150,7 +150,7 @@ function MetalText({ text, size, lineHeight, weight, letterSpacing }: { text: st
   );
 }
 
-function PremiumTag() {
+export function MetalTag({ label }: { label: string }) {
   const id = useSvgId();
   return (
     <View style={styles.tag}>
@@ -163,7 +163,7 @@ function PremiumTag() {
         </Defs>
         <Rect width="100%" height="100%" fill={`url(#${id})`} />
       </Svg>
-      <Text style={styles.tagText}>Premium</Text>
+      <Text style={styles.tagText}>{label}</Text>
     </View>
   );
 }
@@ -216,7 +216,7 @@ export function MetalCard({ score, delta, name, onPress }: { score: number | nul
         <View style={styles.inner}>
           <View style={styles.top}>
             <MetalText text="Agora" size={18} lineHeight={22} weight="semibold" letterSpacing={-0.54} />
-            <PremiumTag />
+            <MetalTag label="Premium" />
           </View>
           <View style={styles.scoreRow}>
             <MetalText text={score === null ? '—' : String(score)} size={64} lineHeight={56} weight="bold" letterSpacing={-3.2} />
