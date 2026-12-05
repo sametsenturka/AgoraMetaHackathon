@@ -45,11 +45,11 @@ const PAD_X = 2;
 const PAD_Y = 4;
 
 export function scoreBand(score: number): string {
-  if (score >= 800) return 'Çok iyi';
-  if (score >= 650) return 'İyi';
-  if (score >= 500) return 'Orta';
-  if (score >= 350) return 'Gelişmeli';
-  return 'Düşük';
+  if (score >= 800) return 'Very good';
+  if (score >= 650) return 'Good';
+  if (score >= 500) return 'Fair';
+  if (score >= 350) return 'Needs work';
+  return 'Low';
 }
 
 /** SVG ids must be unique on the page (web) and safe inside url(#…). */
@@ -192,9 +192,9 @@ function ScoreBar({ value }: { value: number }) {
 
 /** "Sağlık skoru 742 / 1000, iyi, dünden 3 puan yukarıda. Seri ve rozetleri aç". */
 function describe(score: number | null, band: string | null, change: number | null): string {
-  if (score === null || band === null) return 'Sağlık skoru yükleniyor. Seri ve rozetleri aç';
-  const moved = change === null ? '' : change === 0 ? ', dünden değişmedi' : `, dünden ${n0(Math.abs(change))} puan ${change > 0 ? 'yukarıda' : 'aşağıda'}`;
-  return `Sağlık skoru ${score} / 1000, ${band.toLocaleLowerCase('tr')}${moved}. Seri ve rozetleri aç`;
+  if (score === null || band === null) return 'Health score loading. Open streak and badges';
+  const moved = change === null ? '' : change === 0 ? ', same as yesterday' : `, ${n0(Math.abs(change))} points ${change > 0 ? 'up' : 'down'} from yesterday`;
+  return `Health score ${score} / 1000, ${band.toLocaleLowerCase('en')}${moved}. Open streak and badges`;
 }
 
 /**
@@ -222,12 +222,12 @@ export function MetalCard({ score, delta, name, onPress }: { score: number | nul
             <MetalText text={score === null ? '—' : String(score)} size={64} lineHeight={56} weight="bold" letterSpacing={-3.2} />
             <View style={styles.scoreSide}>
               <Text style={styles.caption}>
-                Sağlık skoru <Text style={{ color: LABEL_DIM }}>/ 1000</Text>
+                Health score <Text style={{ color: LABEL_DIM }}>/ 1000</Text>
               </Text>
               {band ? (
                 <View style={styles.bandRow}>
                   <View style={styles.dot} />
-                  <Text style={styles.band}>{change === null ? band : `${band} · dünden ${signed(change)}`}</Text>
+                  <Text style={styles.band}>{change === null ? band : `${band} · ${signed(change)} since yesterday`}</Text>
                 </View>
               ) : null}
             </View>

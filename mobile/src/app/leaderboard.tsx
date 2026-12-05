@@ -14,8 +14,8 @@ export default function LeaderboardScreen() {
 
   return (
     <Screen edges={['bottom']}>
-      <Small>1000 üzerinden sağlık skorları. Yalnızca skor paylaşılır; arkasındaki cevaplar gizli kalır.</Small>
-      {!board.loading && board.data.length === 0 && <Small>Henüz kimsenin skoru yok. Profil sekmesinden ankete başla.</Small>}
+      <Small>Health scores out of 1000. Only the score is shared; the answers behind it stay private.</Small>
+      {!board.loading && board.data.length === 0 && <Small>Nobody has a score yet. Start the survey from the Profile tab.</Small>}
       {board.error && <Notice tone="error">{friendlyError(board.error)}</Notice>}
       {board.data.map((u, i) => (
         <Row key={u.id} gap={S.md} style={[styles.row, u.id === uid && { backgroundColor: C.soft }]}>
@@ -23,9 +23,9 @@ export default function LeaderboardScreen() {
           <Avatar letter={u.avatar} size={32} tone={i === 0 ? 'acc' : 'ink'} />
           <Text style={styles.name} numberOfLines={1}>
             {u.displayName}
-            {u.id === uid ? ' (sen)' : ''}
+            {u.id === uid ? ' (you)' : ''}
           </Text>
-          <Small>{u.badges.length} rozet</Small>
+          <Small>{u.badges.length} badges</Small>
           <Text style={styles.points}>{Math.round(u.healthScore ?? 0)}</Text>
         </Row>
       ))}

@@ -46,12 +46,12 @@ export default function JoinGroupScreen() {
   const onScan = (data: string) => {
     if (joining.current || data === lastScan.current) return;
     lastScan.current = data;
-    void join(data, 'Bu QR kod bir Agora grubuna ait değil.');
+    void join(data, 'This QR code does not belong to an Agora group.');
   };
 
   const submit = () => {
     if (joining.current || !code.trim()) return;
-    void join(code, 'Bu kodla bir grup bulunamadı.');
+    void join(code, 'No group found with this code.');
   };
 
   return (
@@ -59,23 +59,23 @@ export default function JoinGroupScreen() {
       contentStyle={{ paddingTop: S.md }}
       footer={
         <View style={styles.footer}>
-          <Button label="Katıl" onPress={submit} loading={busy} disabled={!code.trim()} />
+          <Button label="Join" onPress={submit} loading={busy} disabled={!code.trim()} />
         </View>
       }>
       <BackLink label="Friends" />
       <View style={{ gap: 4 }}>
-        <H2>Gruba katıl</H2>
-        <Small>Şirketinin ya da kurumunun grubuna QR kod veya davet koduyla katıl.</Small>
+        <H2>Join a group</H2>
+        <Small>Join your company's or organization's group with a QR code or invite code.</Small>
       </View>
       <QrScanner onScan={onScan} paused={busy} />
       <View style={styles.or}>
         <View style={styles.rule} />
-        <Text style={styles.orText}>ya da kodu gir</Text>
+        <Text style={styles.orText}>or enter the code</Text>
         <View style={styles.rule} />
       </View>
       <InputField
-        label="Davet kodu"
-        placeholder="Örn. KUZEY-4821"
+        label="Invite code"
+        placeholder="E.g. KUZEY-4821"
         value={code}
         onChangeText={(text) => {
           setCode(text);
@@ -89,8 +89,8 @@ export default function JoinGroupScreen() {
       />
       {error ? <Notice tone="error">{error}</Notice> : null}
       <View style={{ gap: 4 }}>
-        <Small>Grupları kurumlar oluşturur. Kodu İK ya da yan haklar ekibinden alabilirsin.</Small>
-        <Small>Deneme kodu: KUZEY-4821</Small>
+        <Small>Organizations create groups. You can get the code from HR or your benefits team.</Small>
+        <Small>Try code: KUZEY-4821</Small>
       </View>
     </Screen>
   );

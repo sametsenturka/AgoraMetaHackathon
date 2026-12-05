@@ -17,8 +17,8 @@ function confirmDelete(title: string, message: string, onConfirm: () => void) {
     return;
   }
   Alert.alert(title, message, [
-    { text: 'Vazgeç', style: 'cancel' },
-    { text: 'Sil', style: 'destructive', onPress: onConfirm },
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete', style: 'destructive', onPress: onConfirm },
   ]);
 }
 
@@ -37,24 +37,24 @@ export function RecentWorkouts({
       {items.map((w, i) => {
         const label = workoutLabel(w.type);
         const when = dayLabel(w.date, today);
-        const ask = () => confirmDelete('Antrenman silinsin mi?', `${label}, ${when}, ${w.minutes} dk`, () => onDelete(w));
+        const ask = () => confirmDelete('Delete this workout?', `${label}, ${when}, ${w.minutes} min`, () => onDelete(w));
         return (
           <Pressable
             key={w.id}
             onLongPress={ask}
             accessibilityRole="button"
-            accessibilityLabel={`${label}, ${when}, ${w.minutes} dakika, ${n0(w.kcal)} kilokalori, ${POINTS.workout_logged} puan`}
-            accessibilityHint="Silmek için basılı tut."
-            accessibilityActions={[{ name: 'delete', label: 'Sil' }]}
+            accessibilityLabel={`${label}, ${when}, ${w.minutes} minutes, ${n0(w.kcal)} kilocalories, ${POINTS.workout_logged} points`}
+            accessibilityHint="Press and hold to delete."
+            accessibilityActions={[{ name: 'delete', label: 'Delete' }]}
             onAccessibilityAction={(e) => {
               if (e.nativeEvent.actionName === 'delete') ask();
             }}
             style={({ pressed }) => [styles.row, i < items.length - 1 && styles.line, pressed && { opacity: 0.6 }]}>
             <View style={styles.text}>
               <Text style={typo.bodySemibold}>{label}</Text>
-              <Text style={styles.meta}>{`${when} · ${w.minutes} dk, ${n0(w.kcal)} kcal`}</Text>
+              <Text style={styles.meta}>{`${when} · ${w.minutes} min, ${n0(w.kcal)} kcal`}</Text>
             </View>
-            <PointsChip label={`+${POINTS.workout_logged} puan`} />
+            <PointsChip label={`+${POINTS.workout_logged} points`} />
           </Pressable>
         );
       })}

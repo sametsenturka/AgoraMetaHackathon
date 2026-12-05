@@ -7,7 +7,7 @@ export function confirmDelete(title: string, message: string, onDelete: () => vo
     return;
   }
   Alert.alert(title, message, [
-    { text: 'Vazgeç', style: 'cancel' },
-    { text: 'Sil', style: 'destructive', onPress: onDelete },
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete', style: 'destructive', onPress: onDelete },
   ]);
 }

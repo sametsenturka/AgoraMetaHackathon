@@ -8,6 +8,7 @@ import { freshDelta, useFriendsRanking } from '@/data/useRanking';
 import { useToday } from '@/lib/useToday';
 import { MetalCard } from '@/features/you/MetalCard';
 import { METRIC_IDS, SLEEP_TARGET_H, useMetricSeries } from '@/features/you/metrics';
+import { ProjectionSection } from '@/features/you/ProjectionSection';
 import { SparkCard } from '@/features/you/SparkCard';
 import { useLabUpload } from '@/features/you/useLabUpload';
 import { useSignedIn } from '@/lib/auth';
@@ -28,8 +29,8 @@ function latestRecords(entry: LogEntry, days: readonly DayDoc[], today: string):
 }
 
 function dayLabel(date: string, today: string): string {
-  if (date === today) return 'Bugün';
-  if (date === daysAgo(1, fromIso(today))) return 'Dün';
+  if (date === today) return 'Today';
+  if (date === daysAgo(1, fromIso(today))) return 'Yesterday';
   return dayMonth(date);
 }
 
@@ -63,7 +64,7 @@ function RecordRow({
   );
   if (loading) {
     return (
-      <View style={[styles.record, !last && styles.recordLine]} accessible accessibilityLabel={`${label}: yükleniyor`}>
+      <View style={[styles.record, !last && styles.recordLine]} accessible accessibilityLabel={`${label}: loading`}>
         {head}
       </View>
     );
@@ -73,10 +74,10 @@ function RecordRow({
       <Pressable
         onPress={() => router.push('/chat')}
         accessibilityRole="button"
-        accessibilityLabel={`${label}: kayıt yok. Sohbette yazabilirsin`}
+        accessibilityLabel={`${label}: nothing logged. You can type it in chat`}
         style={({ pressed }) => [styles.record, !last && styles.recordLine, pressed && { opacity: 0.6 }]}>
         {head}
-        <Text style={typo.small}>Sohbette yazabilirsin</Text>
+        <Text style={typo.small}>You can type it in chat</Text>
       </Pressable>
     );
   }
@@ -117,14 +118,14 @@ export default function YouScreen() {
     <Screen>
       <View style={styles.header}>
         <Text style={typo.bodySemibold} accessibilityRole="header">
-          Bugün
+          Today
         </Text>
         <View style={styles.headerRight}>
           <Text style={typo.small}>{longDate(fromIso(today))}</Text>
           <Pressable
             onPress={() => router.push('/you/settings')}
             accessibilityRole="button"
-            accessibilityLabel="Profil ve ayarlar"
+            accessibilityLabel="Profile and settings"
             style={({ pressed }) => [styles.iconButton, pressed && { opacity: 0.6 }]}>
             <Glyph name="sliders" size={22} />
           </Pressable>
@@ -135,48 +136,48 @@ export default function YouScreen() {
 
       <Row gap={S.sm} style={{ alignItems: 'stretch' }}>
         <Tile
-          label="Sıralama"
+          label="Ranking"
           value={rank ? `${rank}.` : '—'}
           unit={rank ? ` / ${ranking.rows.length}` : undefined}
           onPress={() => router.push('/friends')}
-          accessibilityLabel={rank ? `Sıralama: ${ranking.rows.length} kişide ${rank}.${withSamples ? ' Örnek arkadaşlar dahil.' : ''}` : 'Sıralama'}>
-          {withSamples ? <Tag label="Örnek" /> : <View style={styles.barSpace} />}
+          accessibilityLabel={rank ? `Ranking: #${rank} of ${ranking.rows.length}.${withSamples ? ' Includes sample friends.' : ''}` : 'Ranking'}>
+          {withSamples ? <Tag label="Sample" /> : <View style={styles.barSpace} />}
         </Tile>
         <Tile
-          label="Kayıt serisi"
-          value={streak === null ? '—' : `${streak} gün`}
+          label="Logging streak"
+          value={streak === null ? '—' : `${streak} days`}
           onPress={() => router.push('/you/badges')}
           accessibilityLabel={
             streak === null
-              ? 'Kayıt serisi'
-              : `Kayıt serisi: ${streak} gün${streak < STREAK_GOAL && !streakBadge ? `, ${STREAK_GOAL} günlük rozete ${STREAK_GOAL - streak} gün kaldı` : ''}`
+              ? 'Logging streak'
+              : `Logging streak: ${streak} days${streak < STREAK_GOAL && !streakBadge ? `, ${STREAK_GOAL - streak} days to the ${STREAK_GOAL}-day badge` : ''}`
           }>
           <ProgressBar value={(streak ?? 0) / STREAK_GOAL} />
         </Tile>
         <Tile
-          label="Rozetler"
+          label="Badges"
           value={String(earned)}
           unit={` / ${BADGES.length}`}
           onPress={() => router.push('/you/badges')}
-          accessibilityLabel={`Rozetler: ${BADGES.length} rozetten ${earned} tanesi kazanıldı`}>
+          accessibilityLabel={`Badges: ${earned} of ${BADGES.length} earned`}>
           <Segments filled={earned} total={BADGES.length} />
         </Tile>
       </Row>
 
       {error ? <Notice tone="error">{friendlyError(error)}</Notice> : null}
 
-      <Section title="Son kayıtların" right={!recordsLoading && records ? dayLabel(records.date, today) : undefined}>
+      <Section title="Your latest logs" right={!recordsLoading && records ? dayLabel(records.date, today) : undefined}>
         <ListCard>
           <RecordRow
-            label="Uyku"
+            label="Sleep"
             value={records?.sleep !== undefined ? dur(records.sleep) : null}
-            goal={`${SLEEP_TARGET_H} sa`}
+            goal={`${SLEEP_TARGET_H} h`}
             progress={(records?.sleep ?? 0) / SLEEP_TARGET_H}
             color={C.dark}
             loading={recordsLoading}
           />
           <RecordRow
-            label="Adım"
+            label="Steps"
             value={records?.steps !== undefined ? n0(records.steps) : null}
             goal={stepsGoal ? n0(stepsGoal) : null}
             progress={stepsGoal ? (records?.steps ?? 0) / stepsGoal : 0}
@@ -187,22 +188,22 @@ export default function YouScreen() {
         </ListCard>
       </Section>
 
-      <Section title="Kan tahlili">
+      <Section title="Blood test">
         <ListCard>
           <ListRow
-            title="Son tahlil"
-            subtitle={`Henüz yok · +${LAB_POINTS.max} puana kadar`}
+            title="Latest test"
+            subtitle={`None yet · up to +${LAB_POINTS.max} points`}
             minHeight={64}
             last
             right={
               <Button
-                label="PDF yükle"
+                label="Upload PDF"
                 variant="outline"
                 size="md"
                 icon="file"
                 onPress={lab.upload}
                 loading={lab.busy}
-                accessibilityLabel="Kan tahlili PDF'ini yükle"
+                accessibilityLabel="Upload blood test PDF"
               />
             }
           />
@@ -210,7 +211,7 @@ export default function YouScreen() {
         {lab.error ? <Notice tone="error">{lab.error}</Notice> : null}
       </Section>
 
-      <Section title="Değişimin" right="Son 30 gün">
+      <Section title="Your trends" right="Last 30 days">
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.sparks}>
           {METRIC_IDS.map((m) => (
             <SparkCard
@@ -224,6 +225,8 @@ export default function YouScreen() {
           ))}
         </ScrollView>
       </Section>
+
+      <ProjectionSection />
     </Screen>
   );
 }

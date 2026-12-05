@@ -11,21 +11,21 @@ const workoutsCol = (uid: string) => collection(db, 'users', uid, 'workouts');
 
 /** Workout kinds with their MET (energy per kg per hour at a moderate pace). */
 export const WORKOUT_TYPES: readonly { id: WorkoutType; label: string; met: number }[] = [
-  { id: 'kosu', label: 'Koşu', met: 9.8 },
-  { id: 'yuruyus', label: 'Yürüyüş', met: 3.8 },
+  { id: 'kosu', label: 'Run', met: 9.8 },
+  { id: 'yuruyus', label: 'Walk', met: 3.8 },
   { id: 'fitness', label: 'Fitness', met: 5 },
-  { id: 'bisiklet', label: 'Bisiklet', met: 7.5 },
-  { id: 'yuzme', label: 'Yüzme', met: 7 },
-  { id: 'diger', label: 'Diğer', met: 4 },
+  { id: 'bisiklet', label: 'Cycling', met: 7.5 },
+  { id: 'yuzme', label: 'Swimming', met: 7 },
+  { id: 'diger', label: 'Other', met: 4 },
 ];
 
 export const INTENSITIES: readonly { id: Intensity; label: string; factor: number }[] = [
-  { id: 'light', label: 'Hafif', factor: 0.75 },
-  { id: 'moderate', label: 'Orta', factor: 1 },
-  { id: 'high', label: 'Yüksek', factor: 1.25 },
+  { id: 'light', label: 'Light', factor: 0.75 },
+  { id: 'moderate', label: 'Moderate', factor: 1 },
+  { id: 'high', label: 'High', factor: 1.25 },
 ];
 
-export const workoutLabel = (type: WorkoutType) => WORKOUT_TYPES.find((t) => t.id === type)?.label ?? 'Antrenman';
+export const workoutLabel = (type: WorkoutType) => WORKOUT_TYPES.find((t) => t.id === type)?.label ?? 'Workout';
 
 /** Estimated kcal: MET × intensity × kg × hours. */
 export function workoutKcal(type: WorkoutType, minutes: number, intensity: Intensity, weightKg = 70): number {

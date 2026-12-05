@@ -17,30 +17,30 @@ import { C, F, PAD, RADIUS, typo } from '@/ui/theme';
 const QUESTIONS = FOLLOW_UPS.filter((f) => f.key === 'tobacco' || f.key === 'activity' || f.key === 'sleep');
 const STEPS = 1 + QUESTIONS.length;
 
-const NOT_CONNECTED = 'Sunucu bağlı değil, bu yüzden skor hesaplanamıyor. mobile/.env içine EXPO_PUBLIC_AI_URL ekleyip uygulamayı yeniden başlat.';
+const NOT_CONNECTED = 'The server is not connected, so the score can\'t be calculated. Add EXPO_PUBLIC_AI_URL to mobile/.env and restart the app.';
 
 /** The demo seed scores the account within seconds; after this long the server is probably unreachable. */
 const DEMO_PATIENCE_MS = 20_000;
 
 /** The body questions, with the ranges the server's scoring accepts. */
 const FIELDS = [
-  { key: 'height', label: 'Boy', unit: 'cm', a11y: 'Boy, santimetre', placeholder: '175', min: 120, max: 230, whole: false },
-  { key: 'weight', label: 'Kilo', unit: 'kg', a11y: 'Kilo, kilogram', placeholder: '70', min: 35, max: 250, whole: false },
-  { key: 'age', label: 'Yaş', unit: 'yıl', a11y: 'Yaş, yıl', placeholder: '25', min: 18, max: 100, whole: true },
+  { key: 'height', label: 'Height', unit: 'cm', a11y: 'Height, centimeters', placeholder: '175', min: 120, max: 230, whole: false },
+  { key: 'weight', label: 'Weight', unit: 'kg', a11y: 'Weight, kilograms', placeholder: '70', min: 35, max: 250, whole: false },
+  { key: 'age', label: 'Age', unit: 'years', a11y: 'Age, years', placeholder: '25', min: 18, max: 100, whole: true },
 ] as const;
 
 const PROBLEM: Record<FieldKey, string> = {
-  height: 'Boy 120 ile 230 cm arasında olmalı.',
-  weight: 'Kilo 35 ile 250 kg arasında olmalı.',
-  age: 'Yaş 18 ile 100 arasında bir tam sayı olmalı.',
+  height: 'Height must be between 120 and 230 cm.',
+  weight: 'Weight must be between 35 and 250 kg.',
+  age: 'Age must be a whole number between 18 and 100.',
 };
 
 type Field = (typeof FIELDS)[number];
 type FieldKey = Field['key'];
 
 const SEXES = [
-  { value: 'female', label: 'Kadın' },
-  { value: 'male', label: 'Erkek' },
+  { value: 'female', label: 'Female' },
+  { value: 'male', label: 'Male' },
 ] as const;
 
 /** "70,5" → 70.5; anything that is not a plain number → NaN. */
@@ -93,13 +93,13 @@ export default function OnboardingScreen() {
     if (SERVER_URL) {
       return (
         <Centered>
-          <Text style={[typo.body, { color: C.mute }]}>Demo hesabın hazırlanıyor…</Text>
+          <Text style={[typo.body, { color: C.mute }]}>Setting up your demo account…</Text>
           {slowDemo ? (
             <>
               <Text style={[typo.small, { textAlign: 'center' }]}>
-                Bu beklenenden uzun sürüyor; sunucuya ulaşılamıyor olabilir. Çıkış yapıp demo hesabını yeniden açabilirsin.
+                This is taking longer than expected; the server may be unreachable. You can sign out and open the demo account again.
               </Text>
-              <Button label="Çıkış yap" variant="quiet" size="md" onPress={() => signOutUser().catch(() => undefined)} />
+              <Button label="Sign out" variant="quiet" size="md" onPress={() => signOutUser().catch(() => undefined)} />
             </>
           ) : null}
         </Centered>
@@ -107,11 +107,11 @@ export default function OnboardingScreen() {
     }
     return (
       <Screen edges={['top', 'bottom']} contentStyle={{ flexGrow: 1, justifyContent: 'center' }}>
-        <Notice tone="error" title="Sunucu bağlı değil">
-          Sağlık skoru sunucuda hesaplanıyor; sunucu bağlı olmadan demo hesabının skoru hesaplanamaz. mobile/.env içine EXPO_PUBLIC_AI_URL ekleyip
-          uygulamayı yeniden başlat.
+        <Notice tone="error" title="Server not connected">
+          The health score is computed on the server; without it the demo account's score can't be calculated. Add EXPO_PUBLIC_AI_URL to mobile/.env and
+          restart the app.
         </Notice>
-        <Button label="Çıkış yap" variant="quiet" size="md" onPress={() => signOutUser().catch(() => undefined)} />
+        <Button label="Sign out" variant="quiet" size="md" onPress={() => signOutUser().catch(() => undefined)} />
       </Screen>
     );
   }
@@ -155,8 +155,8 @@ export default function OnboardingScreen() {
     <View style={styles.footer}>
       {error ? <Notice tone="error">{error}</Notice> : null}
       {/* While the score is computed the label says so; the button stays fully black. */}
-      <Button label={busy ? 'Skorun hesaplanıyor…' : 'Devam'} onPress={next} disabled={!canContinue || busy} style={busy ? { opacity: 1 } : undefined} />
-      {step > 1 ? <Button label="Geri" variant="quiet" size="md" onPress={() => setStep(step - 1)} disabled={busy} /> : null}
+      <Button label={busy ? 'Calculating your score…' : 'Continue'} onPress={next} disabled={!canContinue || busy} style={busy ? { opacity: 1 } : undefined} />
+      {step > 1 ? <Button label="Back" variant="quiet" size="md" onPress={() => setStep(step - 1)} disabled={busy} /> : null}
     </View>
   );
 
@@ -164,12 +164,12 @@ export default function OnboardingScreen() {
     <Screen edges={['top', 'bottom']} gap={24} contentStyle={styles.content} footer={footer}>
       <View style={{ gap: 8 }}>
         <View style={styles.progressHead}>
-          <Text style={typo.small}>Başlangıç skoru</Text>
+          <Text style={typo.small}>Starting score</Text>
           <Text style={[typo.small, { fontVariant: ['tabular-nums'] }]}>
             {step} / {STEPS}
           </Text>
         </View>
-        <View accessible accessibilityRole="progressbar" accessibilityLabel="Başlangıç adımları" accessibilityValue={{ min: 0, max: STEPS, now: step }}>
+        <View accessible accessibilityRole="progressbar" accessibilityLabel="Setup steps" accessibilityValue={{ min: 0, max: STEPS, now: step }}>
           <ProgressBar value={step / STEPS} />
         </View>
       </View>
@@ -192,8 +192,8 @@ export default function OnboardingScreen() {
       ) : (
         <>
           <View style={{ gap: 8 }}>
-            <H1 style={styles.title}>Seni biraz tanıyalım</H1>
-            <Text style={[typo.body, { color: C.mute }]}>Dört kısa soru, sonra ilk skorun hazır. Yaşam tarzı anketini sonraki günlere böldük.</Text>
+            <H1 style={styles.title}>Let's get to know you</H1>
+            <Text style={[typo.body, { color: C.mute }]}>Four short questions, then your first score is ready. We've split the lifestyle survey across the next few days.</Text>
           </View>
           <View style={{ gap: 16 }}>
             {/* A problem is shown once the person leaves the field, not while they type. */}
@@ -209,7 +209,7 @@ export default function OnboardingScreen() {
               />
             ))}
             <View style={{ gap: 6 }}>
-              <Text style={styles.label}>Cinsiyet</Text>
+              <Text style={styles.label}>Sex</Text>
               <SegmentBar
                 variant="buttons"
                 options={SEXES}

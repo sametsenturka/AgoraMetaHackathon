@@ -38,7 +38,7 @@ export function QrCode({ value, size }: { value: string; size: number }) {
     }
   }
   return (
-    <Svg width={side} height={side} viewBox={`0 0 ${count} ${count}`} accessibilityRole="image" accessibilityLabel={`QR kod: ${value}`}>
+    <Svg width={side} height={side} viewBox={`0 0 ${count} ${count}`} accessibilityRole="image" accessibilityLabel={`QR code: ${value}`}>
       <Rect x={0} y={0} width={count} height={count} fill={C.white} />
       <Path d={d} fill={C.ink} />
     </Svg>
@@ -52,8 +52,8 @@ export function GroupQrModal({ group, visible, onClose }: { group: Group; visibl
   const share = async () => {
     setNote(null);
     try {
-      const how = await shareOrCopy(`Agora'daki ${group.name} grubuna bu kodla katılabilirsin: ${group.code}`);
-      if (how === 'copied') setNote('Paylaşım açılamadı; kod panoya kopyalandı.');
+      const how = await shareOrCopy(`Join the ${group.name} group on Agora with this code: ${group.code}`);
+      if (how === 'copied') setNote('Could not open sharing; the code was copied to the clipboard.');
     } catch (e) {
       setNote(friendlyError(e));
     }
@@ -70,7 +70,7 @@ export function GroupQrModal({ group, visible, onClose }: { group: Group; visibl
         <View style={styles.sheet} accessibilityViewIsModal>
           <View style={{ gap: 4 }}>
             <H3 style={{ textAlign: 'center' }}>{group.name}</H3>
-            <Small style={{ textAlign: 'center' }}>Bu kodu okutan ya da giren kişi gruba katılır.</Small>
+            <Small style={{ textAlign: 'center' }}>Anyone who scans or enters this code joins the group.</Small>
           </View>
           <QrCode value={group.code} size={220} />
           <Text style={styles.code} selectable>
@@ -78,8 +78,8 @@ export function GroupQrModal({ group, visible, onClose }: { group: Group; visibl
           </Text>
           {note ? <Small style={{ textAlign: 'center' }}>{note}</Small> : null}
           <View style={styles.actions}>
-            <Button label="Paylaş" icon="share" onPress={share} />
-            <Button label="Kapat" variant="outline" onPress={close} />
+            <Button label="Share" icon="share" onPress={share} />
+            <Button label="Close" variant="outline" onPress={close} />
           </View>
         </View>
       </View>

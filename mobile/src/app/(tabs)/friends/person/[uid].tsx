@@ -38,7 +38,7 @@ export default function FriendScreen() {
         ) : error ? (
           <Notice tone="error">{friendlyError(error)}</Notice>
         ) : (
-          <EmptyState title="Bu kişi bulunamadı" body="Link eski ya da hatalı olabilir; hesap silinmiş de olabilir." />
+          <EmptyState title="Person not found" body="The link may be old or wrong, or the account may have been deleted." />
         )}
       </Screen>
     );
@@ -48,16 +48,16 @@ export default function FriendScreen() {
   // Sample friends cannot be followed or unfollowed: they always count as friends.
   const isFriend = person.demo || ranking.friendIds.includes(person.id);
   const rank = ranking.rows.find((r) => r.id === person.id)?.rank;
-  const sub = rank !== undefined ? `Friends'te ${rank}.` : !ranking.loading && !isFriend ? 'Henüz arkadaşın değil' : null;
+  const sub = rank !== undefined ? `#${rank} in Friends` : !ranking.loading && !isFriend ? 'Not your friend yet' : null;
   const privacy =
-    `${genitive(first)} uyku, öğün, sigara ve alkol kayıtları gizli. ` + 'Arkadaşlar birbirinin yalnızca skorunu, serisini ve rozetlerini görür.';
+    `${genitive(first)} sleep, meal, smoking and alcohol logs are private. ` + 'Friends only see each other\'s score, streak and badges.';
 
   const add = async () => {
     setBusy('add');
     setActionError(null);
     try {
       await addFriend(uid, person.id);
-      flash(`${first} arkadaşlarına eklendi`);
+      flash(`${first} added to your friends`);
     } catch (e) {
       setActionError(e);
     } finally {
@@ -70,7 +70,7 @@ export default function FriendScreen() {
     setActionError(null);
     try {
       await removeFriend(uid, person.id);
-      flash(`${first} arkadaşlarından çıkarıldı`);
+      flash(`${first} removed from your friends`);
     } catch (e) {
       setActionError(e);
     } finally {
@@ -81,7 +81,7 @@ export default function FriendScreen() {
   const cheer = async () => {
     setActionError(null);
     try {
-      if ((await shareOrCopy(cheerPerson(first, person))) === 'copied') flash('Tebrik mesajı panoya kopyalandı');
+      if ((await shareOrCopy(cheerPerson(first, person))) === 'copied') flash('Congrats message copied to clipboard');
     } catch (e) {
       setActionError(e);
     }
@@ -98,7 +98,7 @@ export default function FriendScreen() {
               <H2 style={{ flexShrink: 1 }}>{person.name}</H2>
               {person.demo ? (
                 <View>
-                  <Tag label="Örnek" />
+                  <Tag label="Sample" />
                 </View>
               ) : null}
             </View>
@@ -108,40 +108,40 @@ export default function FriendScreen() {
 
         {person.score !== null ? (
           <View style={{ gap: 4 }}>
-            <View style={styles.scoreRow} accessible accessibilityLabel={`Sağlık skoru ${person.score} / 1000`}>
+            <View style={styles.scoreRow} accessible accessibilityLabel={`Health score ${person.score} / 1000`}>
               <Text style={styles.score}>{person.score}</Text>
               <Text style={[typo.body, { color: C.mute }]}>/ 1000</Text>
             </View>
             {person.delta !== null ? <ChangePill delta={person.delta} since="day" /> : null}
           </View>
         ) : (
-          <Small>Henüz sağlık skoru yok.</Small>
+          <Small>No health score yet.</Small>
         )}
 
         <Row gap={S.sm} style={{ alignItems: 'stretch' }}>
-          <Tile label="Kayıt serisi" value={`${person.streak} gün`} accessibilityLabel={`Kayıt serisi: ${person.streak} gün`} style={styles.tile}>
+          <Tile label="Logging streak" value={`${person.streak} days`} accessibilityLabel={`Logging streak: ${person.streak} days`} style={styles.tile}>
             <ProgressBar value={person.streak / STREAK_GOAL} />
           </Tile>
           <Tile
-            label="Rozetler"
+            label="Badges"
             value={String(person.badges.length)}
             unit={` / ${BADGES.length}`}
-            accessibilityLabel={`Rozetler: ${BADGES.length} rozetten ${countOf(person.badges.length)}`}
+            accessibilityLabel={`Badges: ${countOf(person.badges.length)} of ${BADGES.length}`}
             style={styles.tile}>
             <Segments filled={person.badges.length} total={BADGES.length} />
           </Tile>
         </Row>
-        {person.badges.length > 0 ? <BadgePills names={person.badges} /> : <Small>Henüz rozeti yok.</Small>}
+        {person.badges.length > 0 ? <BadgePills names={person.badges} /> : <Small>No badges yet.</Small>}
 
         {actionError ? <Notice tone="error">{friendlyError(actionError)}</Notice> : null}
         {ranking.loading && !person.demo ? null : isFriend ? (
           <CheerButton onPress={cheer} />
         ) : (
-          <Button label="Arkadaş ekle" onPress={add} loading={busy === 'add'} accessibilityLabel={`Arkadaş ekle: ${person.name}`} />
+          <Button label="Add friend" onPress={add} loading={busy === 'add'} accessibilityLabel={`Add friend: ${person.name}`} />
         )}
         <Note>{privacy}</Note>
         {isFriend && !person.demo && !ranking.loading ? (
-          <Button label="Arkadaşlıktan çıkar" variant="quiet" onPress={remove} loading={busy === 'remove'} />
+          <Button label="Remove friend" variant="quiet" onPress={remove} loading={busy === 'remove'} />
         ) : null}
       </Screen>
       {flashNode}

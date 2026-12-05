@@ -40,7 +40,7 @@ export default function MealEstimateScreen() {
   const [estimate, setEstimate] = useState<{ model: string; notes: string[]; emptyNote: string | null } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
-  /** The text of the open "+ Yiyecek ekle" field; null while it is closed. */
+  /** The text of the open "+ Add food" field; null while it is closed. */
   const [addText, setAddText] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
@@ -103,7 +103,7 @@ export default function MealEstimateScreen() {
     try {
       const e = await estimateMealText(text);
       if (e.items.length === 0) {
-        setAddError(`“${text}” yemek tablosunda bulunamadı. Başka bir adla dene.`);
+        setAddError(`“${text}” is not in the food table. Try another name.`);
         return;
       }
       setLines((ls) => [...ls, ...toLines(e.items, `a${Date.now()}-`)]);
@@ -146,7 +146,7 @@ export default function MealEstimateScreen() {
       // The meal is saved; missing XP is not worth keeping the person here.
     }
     if (currentDraft()?.id === draft.id) clearDraft();
-    if (badges.length) Alert.alert('Yeni rozet', badges.join(', '));
+    if (badges.length) Alert.alert('New badge', badges.join(', '));
     if (router.canGoBack()) router.back();
     else router.replace('/food');
   };
@@ -154,28 +154,28 @@ export default function MealEstimateScreen() {
   if (!draft) {
     return (
       <Screen gap={S.lg} contentStyle={{ paddingTop: S.md }}>
-        <BackLink label="Yemek" />
+        <BackLink label="Food" />
         <EmptyState
-          title="Önce bir öğün fotoğrafı çek"
-          body="Tahmin, tabağının fotoğrafından hesaplanır."
-          action={<Button label="Fotoğraf çek" icon="camera" onPress={retake} style={{ alignSelf: 'stretch' }} />}
+          title="Take a photo of a meal first"
+          body="The estimate is worked out from a photo of your plate."
+          action={<Button label="Take photo" icon="camera" onPress={retake} style={{ alignSelf: 'stretch' }} />}
         />
       </Screen>
     );
   }
 
   const intro = sample
-    ? `Sunucu bağlı olmadığı için yiyecekler ve değerler örnek; ${photo ? 'tabağından' : 'yazdığından'} okunmadı.`
+    ? `The server is not connected, so these foods and values are a sample; they were not read from your ${photo ? 'plate' : 'note'}.`
     : photo
-      ? 'Porsiyon yanlışsa yeniden çekme, buradan düzelt. Değerler yemek tablosundan hesaplanır.'
-      : 'Porsiyon yanlışsa buradan düzelt. Değerler yemek tablosundan hesaplanır.';
+      ? 'If a portion is wrong, fix it here instead of retaking. Values come from the food table.'
+      : 'If a portion is wrong, fix it here. Values come from the food table.';
 
   const closeAdd = () => {
     setAddText(null);
     setAddError(null);
   };
 
-  // The open "+ Yiyecek ekle" field takes the save button's place in the footer, which rides the keyboard:
+  // The open "+ Add food" field takes the save button's place in the footer, which rides the keyboard:
   // under the list it would sit behind the keyboard, as the page does not scroll to a focused field.
   let footer: ReactNode = null;
   if (estimate && addText !== null) {
@@ -187,20 +187,20 @@ export default function MealEstimateScreen() {
             <Field
               value={addText}
               onChangeText={setAddText}
-              placeholder="Örn. 1 kase yoğurt"
-              accessibilityLabel="Eklenecek yiyecek"
+              placeholder="E.g. 1 bowl of yogurt"
+              accessibilityLabel="Food to add"
               autoFocus
               editable={!adding}
               returnKeyType="done"
               onSubmitEditing={addFood}
             />
           </View>
-          <Button label="Ekle" size="md" onPress={addFood} loading={adding} disabled={!addText.trim()} style={{ height: 48 }} />
+          <Button label="Add" size="md" onPress={addFood} loading={adding} disabled={!addText.trim()} style={{ height: 48 }} />
           <Pressable
             onPress={closeAdd}
             disabled={adding}
             accessibilityRole="button"
-            accessibilityLabel="Yiyecek eklemekten vazgeç"
+            accessibilityLabel="Cancel adding food"
             style={({ pressed }) => [styles.close, (pressed || adding) && { opacity: 0.4 }]}>
             <Glyph name="close" size={20} color={C.mute} />
           </Pressable>
@@ -211,19 +211,19 @@ export default function MealEstimateScreen() {
     footer = (
       <View style={styles.footer}>
         {saveError ? <Notice tone="error">{saveError}</Notice> : null}
-        <Button label="Bugüne kaydet" onPress={save} loading={saving} disabled={items.length === 0} style={{ height: 48 }} />
+        <Button label="Save to today" onPress={save} loading={saving} disabled={items.length === 0} style={{ height: 48 }} />
       </View>
     );
   }
 
   return (
     <Screen gap={S.lg} contentStyle={{ paddingTop: S.md }} footer={footer}>
-      {photo ? <BackLink label="Yeniden çek" onPress={retake} /> : <BackLink label="Geri" />}
+      {photo ? <BackLink label="Retake" onPress={retake} /> : <BackLink label="Back" />}
       <Row gap={S.sm}>
-        <H2>Öğün tahmini</H2>
+        <H2>Meal estimate</H2>
         {sample ? (
           <View>
-            <Tag label="Örnek tahmin" />
+            <Tag label="Sample estimate" />
           </View>
         ) : null}
       </Row>
@@ -231,14 +231,14 @@ export default function MealEstimateScreen() {
       {loadError ? (
         <>
           <Notice tone="error">{loadError}</Notice>
-          <Button label={photo ? 'Yeniden çek' : 'Fotoğraf çek'} icon="camera" onPress={retake} />
+          <Button label={photo ? 'Retake' : 'Take photo'} icon="camera" onPress={retake} />
         </>
       ) : !estimate ? (
         <Card style={styles.loading}>
           {photo ? <Image source={{ uri: photo.uri }} style={styles.thumb} resizeMode="cover" /> : null}
           <ActivityIndicator color={C.ink} />
           <Text style={[typo.body, { flex: 1 }]} accessibilityLiveRegion="polite">
-            {photo ? 'Tabağına bakıyorum…' : 'Yazdığını okuyorum…'}
+            {photo ? 'Looking at your plate…' : 'Reading your note…'}
           </Text>
         </Card>
       ) : (
@@ -251,7 +251,7 @@ export default function MealEstimateScreen() {
                 resizeMode="cover"
                 accessible
                 accessibilityRole="image"
-                accessibilityLabel="Çekilen öğün fotoğrafı"
+                accessibilityLabel="Photo of the meal"
               />
             ) : null}
             <Small style={{ flex: 1 }}>{intro}</Small>
@@ -265,7 +265,7 @@ export default function MealEstimateScreen() {
             </ListCard>
           ) : (
             <Card>
-              <Small>{estimate.emptyNote ?? 'Listede yiyecek yok.'} Aşağıdan ekleyebilirsin.</Small>
+              <Small>{estimate.emptyNote ?? 'No foods in the list.'} You can add them below.</Small>
             </Card>
           )}
 
@@ -279,14 +279,14 @@ export default function MealEstimateScreen() {
                 setAddError(null);
               }}
               accessibilityRole="button"
-              accessibilityLabel="Yiyecek ekle"
+              accessibilityLabel="Add food"
               style={({ pressed }) => [styles.addLink, pressed && { opacity: 0.6 }]}>
-              <Text style={typo.bodySemibold}>+ Yiyecek ekle</Text>
+              <Text style={typo.bodySemibold}>+ Add food</Text>
             </Pressable>
           ) : null}
 
           <View style={styles.total}>
-            <Text style={typo.bodySemibold}>Toplam</Text>
+            <Text style={typo.bodySemibold}>Total</Text>
             <Text style={num(20, 'bold')}>{n0(total)} kcal</Text>
           </View>
         </>

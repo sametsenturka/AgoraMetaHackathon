@@ -141,7 +141,7 @@ export async function closedStreak(uid: string, includeToday = false): Promise<n
 /** Closes today: the server scores the day and moves the health score a step towards it. One close per day. */
 export async function closeDay(uid: string, setup: HealthSetupDoc, currentScore: number, entry: LogEntry): Promise<ClosedDay> {
   const date = todayId();
-  if (await getDay(uid, date)) throw new Error('Bugün zaten kapatıldı. Yarın tekrar gel.');
+  if (await getDay(uid, date)) throw new Error('Today is already closed. Come back tomorrow.');
   const [input, streak] = await Promise.all([buildDayInput(uid, entry), closedStreak(uid, true)]);
   const res = await apiPost<{ dayScore: number; score: number; items: Record<string, number | null> }>('/score/day', {
     currentScore,

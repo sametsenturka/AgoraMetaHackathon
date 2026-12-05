@@ -17,9 +17,9 @@ export function mealTime(m: Pick<MealDoc, 'createdAt'>): Date {
 
 /** The day's three slots, in order. `addLabel` is what the "+ Ekle" button says to a screen reader. */
 export const SLOTS = [
-  { id: 'breakfast', label: 'Kahvaltı', addLabel: 'Kahvaltı ekle' },
-  { id: 'lunch', label: 'Öğle', addLabel: 'Öğle yemeği ekle' },
-  { id: 'dinner', label: 'Akşam', addLabel: 'Akşam yemeği ekle' },
+  { id: 'breakfast', label: 'Breakfast', addLabel: 'Add breakfast' },
+  { id: 'lunch', label: 'Lunch', addLabel: 'Add lunch' },
+  { id: 'dinner', label: 'Dinner', addLabel: 'Add dinner' },
 ] as const;
 
 export type Slot = (typeof SLOTS)[number];
@@ -44,7 +44,7 @@ export function favoriteMeals(meals: readonly WithId<MealDoc>[], max = 4): Favor
   for (const meal of meals) {
     if (!meal.items?.length) continue;
     const key = meal.items
-      .map((i) => dishName(i.name).toLocaleLowerCase('tr'))
+      .map((i) => dishName(i.name).toLocaleLowerCase('en'))
       .sort()
       .join('|');
     const at = mealTime(meal).getTime();

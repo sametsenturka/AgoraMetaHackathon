@@ -39,11 +39,11 @@ function check<T>(text: string, schema: z.ZodType<T>): Checked<T> {
   try {
     json = extractJson(text);
   } catch {
-    return { ok: false, error: "JSON nesnesi yok" };
+    return { ok: false, error: "No JSON object" };
   }
   const parsed = schema.safeParse(json);
   if (parsed.success) return { ok: true, data: parsed.data };
-  const where = parsed.error.issues.slice(0, 3).map((i) => `${i.path.join(".") || "kök"}: ${i.message}`);
+  const where = parsed.error.issues.slice(0, 3).map((i) => `${i.path.join(".") || "root"}: ${i.message}`);
   return { ok: false, error: where.join("; ") };
 }
 
@@ -92,7 +92,7 @@ export async function completeStructured<T>(opts: {
     { role: "assistant", content: first.text },
     {
       role: "user",
-      content: `Önceki çıktın şemaya uymadı (${checked.error}). Aynı içeriği YALNIZCA şemaya uyan geçerli bir JSON nesnesi olarak yeniden ver.`,
+      content: `Your previous output did not match the schema (${checked.error}). Give the same content again ONLY as a valid JSON object that matches the schema.`,
     },
   ]);
   const rechecked = check(second.text, opts.schema);

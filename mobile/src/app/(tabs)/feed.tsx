@@ -16,15 +16,15 @@ export default function FeedScreen() {
     <Screen>
       <Row style={{ justifyContent: 'space-between' }}>
         <View style={{ gap: 6 }}>
-          <Mono>Akış</Mono>
-          <H1>İyi günler, paylaşıldı.</H1>
+          <Mono>Feed</Mono>
+          <H1>Good days, shared.</H1>
         </View>
-        <Pill label="Paylaş" onPress={() => router.push('/post/new')} />
+        <Pill label="Share" onPress={() => router.push('/post/new')} />
       </Row>
       {feed.error && <Notice tone="error">{friendlyError(feed.error)}</Notice>}
       {!feed.loading && feed.data.length === 0 && !feed.error && (
         <Card>
-          <Small>Henüz paylaşım yok. İlk paylaşımı sen yap.</Small>
+          <Small>No posts yet. Be the first to share.</Small>
         </Card>
       )}
       {feed.data.map((p) => (

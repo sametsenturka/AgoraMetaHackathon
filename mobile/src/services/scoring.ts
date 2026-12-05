@@ -43,17 +43,17 @@ export const STREAK_GOAL = 7;
 
 /** Badges shown on the You tab. */
 export const BADGES: readonly Badge[] = [
-  { id: 'first_score', name: 'İlk sağlık skoru', hint: 'Başlangıç skorunu öğren', earnedBy: (a) => a.type === 'survey_done' },
-  { id: 'first_checkin', name: 'İlk gün kapanışı', hint: 'Sohbette bir günü kapat', earnedBy: (a) => a.type === 'checkin_done' },
+  { id: 'first_score', name: 'First health score', hint: 'Get your starting score', earnedBy: (a) => a.type === 'survey_done' },
+  { id: 'first_checkin', name: 'First day closed', hint: 'Close a day in the chat', earnedBy: (a) => a.type === 'checkin_done' },
   {
     id: 'logging_streak_7',
-    name: '7 günlük kayıt serisi',
-    hint: '7 gün üst üste günü kapat',
+    name: '7-day logging streak',
+    hint: 'Close the day 7 days in a row',
     goal: STREAK_GOAL,
     earnedBy: (a) => (a.type === 'checkin_done' || a.type === 'night_logged') && Number(a.meta.streak ?? 0) >= STREAK_GOAL,
   },
-  { id: 'first_meal', name: 'İlk öğün', hint: 'Bir öğünü fotoğrafla ya da yazarak ekle', earnedBy: (a) => a.type === 'meal_logged' },
-  { id: 'first_workout', name: 'İlk antrenman', hint: 'Workout sekmesinden bir antrenman ekle', earnedBy: (a) => a.type === 'workout_logged' },
+  { id: 'first_meal', name: 'First meal', hint: 'Log a meal with a photo or in words', earnedBy: (a) => a.type === 'meal_logged' },
+  { id: 'first_workout', name: 'First workout', hint: 'Add a workout from the Workout tab', earnedBy: (a) => a.type === 'workout_logged' },
 ];
 
 /**

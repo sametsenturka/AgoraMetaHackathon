@@ -19,12 +19,12 @@ const eveningsAgo = (n: number) => {
 type Values = Omit<NightInput, 'date'>;
 
 const FIELDS: { key: keyof Values; label: string; min: number; max: number; step: number; format: (v: number) => string }[] = [
-  { key: 'lastCaffeine', label: 'Son kafein', min: 8, max: 22, step: 0.25, format: hm },
-  { key: 'screenOff', label: 'Ekranlar kapandı', min: 20, max: 27, step: 0.25, format: hm },
-  { key: 'bedtime', label: 'Yatış', min: 21, max: 28, step: 0.25, format: hm },
-  { key: 'sleepHours', label: 'Uyku', min: 3, max: 11, step: 0.25, format: dur },
-  { key: 'focusHours', label: 'Ertesi gün odaklı saat', min: 0, max: 8, step: 0.5, format: (v) => v + ' sa' },
-  { key: 'energy', label: 'Ertesi gün enerji', min: 0, max: 100, step: 5, format: (v) => v + '/100' },
+  { key: 'lastCaffeine', label: 'Last caffeine', min: 8, max: 22, step: 0.25, format: hm },
+  { key: 'screenOff', label: 'Screens off', min: 20, max: 27, step: 0.25, format: hm },
+  { key: 'bedtime', label: 'Bedtime', min: 21, max: 28, step: 0.25, format: hm },
+  { key: 'sleepHours', label: 'Sleep', min: 3, max: 11, step: 0.25, format: dur },
+  { key: 'focusHours', label: 'Focused hours next day', min: 0, max: 8, step: 0.5, format: (v) => v + ' h' },
+  { key: 'energy', label: 'Energy next day', min: 0, max: 100, step: 5, format: (v) => v + '/100' },
 ];
 
 /** A short sleep log; last night's sleep goes into the day score. */
@@ -54,12 +54,12 @@ export default function LogNightScreen() {
   return (
     <Screen edges={['bottom']}>
       {error && <Notice tone="error">{error}</Notice>}
-      <Small>Hangi gece?</Small>
+      <Small>Which night?</Small>
       <Segmented
         options={[
-          { value: eveningsAgo(1), label: 'Dün gece' },
-          { value: eveningsAgo(2), label: '2 gece önce' },
-          { value: eveningsAgo(3), label: '3 gece önce' },
+          { value: eveningsAgo(1), label: 'Last night' },
+          { value: eveningsAgo(2), label: '2 nights ago' },
+          { value: eveningsAgo(3), label: '3 nights ago' },
         ]}
         value={date}
         onChange={setDate}
@@ -78,8 +78,8 @@ export default function LogNightScreen() {
           />
         ))}
       </Card>
-      <Small>Saat kaydırıcıları gece yarısını geçer: 00:30, 23:59’un sağında.</Small>
-      <Pill label="Geceyi kaydet" onPress={save} loading={busy} />
+      <Small>Time sliders run past midnight: 00:30 is to the right of 23:59.</Small>
+      <Pill label="Save night" onPress={save} loading={busy} />
     </Screen>
   );
 }

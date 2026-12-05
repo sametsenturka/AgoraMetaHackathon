@@ -65,15 +65,15 @@ function RootStack() {
         <Stack.Screen name="chat" />
         <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal', contentStyle: { backgroundColor: C.viewfinder } }} />
         {/* Earlier screens: no longer linked from the tabs, still reachable by URL. */}
-        <Stack.Screen name="post/new" options={{ presentation: 'modal', ...header, title: 'Yeni paylaşım' }} />
-        <Stack.Screen name="night/new" options={{ presentation: 'modal', ...header, title: 'Gece kaydı' }} />
-        <Stack.Screen name="leaderboard" options={{ ...header, title: 'Sıralama' }} />
-        <Stack.Screen name="health/setup" options={{ presentation: 'modal', ...header, title: 'Sağlık skoru anketi' }} />
-        <Stack.Screen name="health/checkin" options={{ presentation: 'modal', ...header, title: 'Günü kapat' }} />
+        <Stack.Screen name="post/new" options={{ presentation: 'modal', ...header, title: 'New post' }} />
+        <Stack.Screen name="night/new" options={{ presentation: 'modal', ...header, title: 'Night log' }} />
+        <Stack.Screen name="leaderboard" options={{ ...header, title: 'Ranking' }} />
+        <Stack.Screen name="health/setup" options={{ presentation: 'modal', ...header, title: 'Health score survey' }} />
+        <Stack.Screen name="health/checkin" options={{ presentation: 'modal', ...header, title: 'Close the day' }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" />
-        <Stack.Screen name="sign-up" options={{ ...header, title: 'Hesap oluştur' }} />
+        <Stack.Screen name="sign-up" options={{ ...header, title: 'Create account' }} />
       </Stack.Protected>
     </Stack>
   );

@@ -49,26 +49,26 @@ export function errorResponse(err: unknown): Response {
     console.error(`[llm] ${err.code}: ${err.message}`);
     switch (err.code) {
       case "NO_API_KEY":
-        return json({ error: "Sunucuda model anahtarı tanımlı değil ya da geçersiz.", code: err.code }, 503);
+        return json({ error: "The model key is missing or invalid on the server.", code: err.code }, 503);
       case "TIMEOUT":
-        return json({ error: "Model zamanında yanıt vermedi. Tekrar dene.", code: err.code }, 504);
+        return json({ error: "The model did not answer in time. Try again.", code: err.code }, 504);
       case "BAD_OUTPUT":
-        return json({ error: "Model geçerli bir yanıt üretemedi. Tekrar dene.", code: err.code }, 502);
+        return json({ error: "The model did not produce a valid answer. Try again.", code: err.code }, 502);
       default:
         if (err.status === 429) {
           // The provider's own quota (tokens or requests a minute), not ours.
-          const res = json({ error: "Model şu an yoğun. Bir dakika sonra tekrar dene.", code: "MODEL_BUSY" }, 429);
+          const res = json({ error: "The model is busy right now. Try again in a minute.", code: "MODEL_BUSY" }, 429);
           res.headers.set("Retry-After", "60");
           return res;
         }
-        return json({ error: "Model servisine şu an ulaşılamıyor. Biraz sonra tekrar dene.", code: err.code }, 502);
+        return json({ error: "The model service is unreachable right now. Try again in a moment.", code: err.code }, 502);
     }
   }
   console.error("[api] unexpected error:", err);
-  return json({ error: "Beklenmeyen bir hata oldu.", code: "INTERNAL" }, 500);
+  return json({ error: "An unexpected error occurred.", code: "INTERNAL" }, 500);
 }
 
-const tooLarge = () => new ApiError(413, "TOO_LARGE", "İstek çok büyük.");
+const tooLarge = () => new ApiError(413, "TOO_LARGE", "The request is too large.");
 
 /** Reads the body without holding more than `maxBytes` in memory. */
 async function readText(req: Request, maxBytes: number): Promise<string> {
@@ -98,12 +98,12 @@ export async function parseBody<T>(req: Request, schema: ZodType<T>, maxBytes = 
     raw = JSON.parse(await readText(req, maxBytes));
   } catch (err) {
     if (err instanceof ApiError) throw err;
-    throw new ApiError(400, "BAD_JSON", "İstek gövdesi geçerli JSON değil.");
+    throw new ApiError(400, "BAD_JSON", "The request body is not valid JSON.");
   }
   const parsed = schema.safeParse(raw);
   if (!parsed.success) {
-    const issues = parsed.error.issues.slice(0, 5).map((i) => `${i.path.join(".") || "(gövde)"}: ${i.code}`);
-    throw new ApiError(400, "BAD_REQUEST", "İstekteki alanlar geçersiz.", issues);
+    const issues = parsed.error.issues.slice(0, 5).map((i) => `${i.path.join(".") || "(body)"}: ${i.code}`);
+    throw new ApiError(400, "BAD_REQUEST", "The request fields are invalid.", issues);
   }
   return parsed.data;
 }
@@ -122,7 +122,7 @@ export function route(handler: (ctx: { req: Request; user: AuthUser }) => Promis
     try {
       const user = await requireUser(req);
       if (opts.limit && !allow(`${opts.limit.bucket}:${user.uid}`, opts.limit.perMinute, 60_000)) {
-        throw new ApiError(429, "RATE_LIMITED", "Çok fazla istek. Biraz sonra tekrar dene.");
+        throw new ApiError(429, "RATE_LIMITED", "Too many requests. Try again in a moment.");
       }
       return withCors(req, await handler({ req, user }));
     } catch (err) {

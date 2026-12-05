@@ -32,7 +32,7 @@ export function QrScanner({ onScan, paused }: { onScan: (data: string) => void; 
       style={styles.box}
       accessible={live}
       accessibilityRole={live ? 'image' : undefined}
-      accessibilityLabel={live ? 'QR kod tarayıcı. QR kodu çerçeveye getir.' : undefined}>
+      accessibilityLabel={live ? 'QR code scanner. Bring the QR code into the frame.' : undefined}>
       {live ? (
         <CameraView
           style={StyleSheet.absoluteFill}
@@ -51,20 +51,20 @@ export function QrScanner({ onScan, paused }: { onScan: (data: string) => void; 
       {permission && !permission.granted ? (
         <View style={styles.center}>
           {permission.canAskAgain ? (
-            <Button label="Kamerayı aç" variant="outline" size="md" icon="camera" loading={asking} onPress={ask} />
+            <Button label="Open camera" variant="outline" size="md" icon="camera" loading={asking} onPress={ask} />
           ) : (
             <>
               <Text style={styles.note}>
                 {Platform.OS === 'web'
-                  ? 'Kamera izni kapalı. Tarayıcının site ayarlarından açabilirsin.'
-                  : 'Kamera izni kapalı. Telefonun ayarlarından açabilirsin.'}
+                  ? 'Camera access is off. You can turn it on in your browser\'s site settings.'
+                  : 'Camera access is off. You can turn it on in your phone settings.'}
               </Text>
-              {Platform.OS !== 'web' ? <Button label="Ayarları aç" variant="outline" size="md" onPress={() => void Linking.openSettings()} /> : null}
+              {Platform.OS !== 'web' ? <Button label="Open settings" variant="outline" size="md" onPress={() => void Linking.openSettings()} /> : null}
             </>
           )}
         </View>
       ) : null}
-      <Text style={styles.caption}>{blocked ? 'QR kodu okutmak için kamera izni gerekir' : 'QR kodu çerçeveye getir'}</Text>
+      <Text style={styles.caption}>{blocked ? 'Camera access is needed to scan the QR code' : 'Bring the QR code into the frame'}</Text>
     </View>
   );
 }

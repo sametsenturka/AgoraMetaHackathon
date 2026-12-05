@@ -33,13 +33,13 @@ export function RankList({ items }: { items: readonly RankItem[] }) {
 }
 
 function RankRow({ item, last, rankWidth }: { item: RankItem; last: boolean; rankWidth: number }) {
-  const name = item.me ? 'Sen' : item.name;
+  const name = item.me ? 'You' : item.name;
   const strong = item.me ? styles.strong : null;
   const label = [
     `${item.rank}. ${name}`,
-    `${item.score} puan`,
+    `${item.score} points`,
     item.delta === null ? null : changeWords(item.delta),
-    item.badges ? `${item.badges} rozet` : null,
+    item.badges ? `${item.badges} ${item.badges === 1 ? 'badge' : 'badges'}` : null,
   ]
     .filter(Boolean)
     .join(', ');
@@ -51,7 +51,7 @@ function RankRow({ item, last, rankWidth }: { item: RankItem; last: boolean; ran
       </Text>
       {item.badges ? (
         <View style={styles.badges}>
-          <Text style={styles.badgesText}>{item.badges} rozet</Text>
+          <Text style={styles.badgesText}>{item.badges} {item.badges === 1 ? 'badge' : 'badges'}</Text>
         </View>
       ) : null}
       {item.delta !== null ? <DeltaChip value={item.delta} /> : null}
@@ -64,7 +64,7 @@ function RankRow({ item, last, rankWidth }: { item: RankItem; last: boolean; ran
       onPress={item.onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityHint="Profilini açar"
+      accessibilityHint="Opens their profile"
       style={({ pressed }) => [rowStyle, pressed && { opacity: 0.6 }]}>
       {content}
     </Pressable>

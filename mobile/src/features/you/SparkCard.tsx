@@ -49,12 +49,12 @@ export function SparkCard({ metric, points, today, loading, onPress }: { metric:
   const shown = loading ? [] : points;
   const value = headline(metric, shown, today);
   const change = change30(metric, shown, today);
-  const title = info.sample ? `${info.title} (örnek veri)` : info.title;
+  const title = info.sample ? `${info.title} (sample data)` : info.title;
   const label = loading
-    ? `${title}: yükleniyor. Grafiği aç`
+    ? `${title}: loading. Open chart`
     : value === null
-      ? `${title}: henüz kayıt yok. Grafiği aç`
-      : `${title}: ${formatValue(metric, value)} ${info.unit}${change !== null ? `, 30 günde ${formatChange(metric, change)}` : ''}. Grafiği aç`;
+      ? `${title}: nothing logged yet. Open chart`
+      : `${title}: ${formatValue(metric, value)} ${info.unit}${change !== null ? `, ${formatChange(metric, change)} in 30 days` : ''}. Open chart`;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}>
       <View style={styles.text}>
@@ -72,7 +72,7 @@ export function SparkCard({ metric, points, today, loading, onPress }: { metric:
           {/* A sample series shows the tag beside its number instead of a change (the 130px row has no room for both). */}
           {info.sample ? (
             <View style={styles.tag}>
-              <Tag label="Örnek" />
+              <Tag label="Sample" />
             </View>
           ) : change !== null ? (
             <Text style={styles.change}>{formatChange(metric, change)}</Text>

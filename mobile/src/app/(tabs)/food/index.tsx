@@ -45,11 +45,11 @@ export default function FoodScreen() {
   const favorites = favoriteMeals(history.data);
 
   const askDelete = (meal: WithId<MealDoc>) =>
-    confirmDelete('Öğün silinsin mi?', `${foodList(meal.items)} (${n0(meal.totalKcal)} kcal) bugünkü öğünlerden silinecek. Bu geri alınamaz.`, async () => {
+    confirmDelete('Delete this meal?', `${foodList(meal.items)} (${n0(meal.totalKcal)} kcal) will be removed from today's meals. This can't be undone.`, async () => {
       setError(null);
       try {
         await deleteMeal(uid, meal.id);
-        flash('Öğün silindi');
+        flash('Meal deleted');
       } catch (e) {
         setError(friendlyError(e));
       }
@@ -84,7 +84,7 @@ export default function FoodScreen() {
     }
     setRepeating(null);
     repeatLock.current = false;
-    flash(`Eklendi: ${foodList(meal.items, 'and')} · ${n0(meal.totalKcal)} kcal${badges.length ? ` · Yeni rozet: ${badges.join(', ')}` : ''}`);
+    flash(`Added: ${foodList(meal.items, 'and')} · ${n0(meal.totalKcal)} kcal${badges.length ? ` · New badge: ${badges.join(', ')}` : ''}`);
   };
 
   return (
@@ -92,7 +92,7 @@ export default function FoodScreen() {
       <Screen gap={S.xl} contentStyle={{ paddingTop: S.xl }}>
         <View style={styles.head}>
           <Text style={typo.bodySemibold} accessibilityRole="header">
-            Yemek
+            Food
           </Text>
           <Text style={typo.small}>{longDate(fromIso(today))}</Text>
         </View>
@@ -100,32 +100,32 @@ export default function FoodScreen() {
         <View style={{ gap: S.xs }}>
           <Text style={styles.kcal}>
             {known ? n0(kcal) : '–'}
-            <Text style={styles.kcalUnit}>{'  '}kcal bugün</Text>
+            <Text style={styles.kcalUnit}>{'  '}kcal today</Text>
           </Text>
           <Text style={styles.macros}>
             {todayMeals.loading
-              ? 'Öğünler yükleniyor…'
+              ? 'Loading meals…'
               : todayMeals.error
-                ? 'Öğünler yüklenemedi.'
-                : `Protein ${n0(protein)} g · Karbonhidrat ${n0(carbs)} g · Yağ ${n0(fat)} g`}
+                ? 'Could not load meals.'
+                : `Protein ${n0(protein)} g · Carbs ${n0(carbs)} g · Fat ${n0(fat)} g`}
           </Text>
         </View>
 
         <Row gap={S.sm}>
-          <Button label="Fotoğraf çek" onPress={() => router.push('/camera')} style={{ flex: 1 }} />
-          <Button label="Yazarak ekle" variant="outline" onPress={() => router.push({ pathname: '/chat', params: { intent: 'log' } })} style={{ flex: 1 }} />
+          <Button label="Take photo" onPress={() => router.push('/camera')} style={{ flex: 1 }} />
+          <Button label="Type it in" variant="outline" onPress={() => router.push({ pathname: '/chat', params: { intent: 'log' } })} style={{ flex: 1 }} />
         </Row>
 
         {error ? <Notice tone="error">{error}</Notice> : null}
 
-        <Section title="Bugünkü öğünler">
+        <Section title="Today's meals">
           {todayMeals.error ? (
             <Notice tone="error">{friendlyError(todayMeals.error)}</Notice>
           ) : (
             <ListCard>
               {todayMeals.loading ? (
                 <View style={styles.loading}>
-                  <ActivityIndicator color={C.ink} accessibilityLabel="Öğünler yükleniyor" />
+                  <ActivityIndicator color={C.ink} accessibilityLabel="Loading meals" />
                 </View>
               ) : (
                 rows.map(({ slot, meal }, i) =>
@@ -141,11 +141,11 @@ export default function FoodScreen() {
         </Section>
 
         {history.error && !todayMeals.error ? (
-          <Section title="Sık yediklerin, tek dokunuşla">
+          <Section title="Your usuals, one tap away">
             <Notice tone="error">{friendlyError(history.error)}</Notice>
           </Section>
         ) : favorites.length ? (
-          <Section title="Sık yediklerin, tek dokunuşla">
+          <Section title="Your usuals, one tap away">
             <Row gap={S.sm} style={{ flexWrap: 'wrap' }}>
               {favorites.map((f) => (
                 <Chip
@@ -153,7 +153,7 @@ export default function FoodScreen() {
                   label={`+ ${clip(foodList(f.meal.items, 'and'))}`}
                   onPress={() => repeat(f)}
                   disabled={repeating !== null}
-                  accessibilityLabel={`Tekrar ekle: ${foodList(f.meal.items, 'and')}, ${n0(f.meal.totalKcal)} kcal`}
+                  accessibilityLabel={`Add again: ${foodList(f.meal.items, 'and')}, ${n0(f.meal.totalKcal)} kcal`}
                   style={{ paddingHorizontal: 14 }}
                 />
               ))}

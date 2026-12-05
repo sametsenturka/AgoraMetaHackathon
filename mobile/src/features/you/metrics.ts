@@ -34,10 +34,10 @@ export interface MetricInfo {
 }
 
 export const METRIC: Record<MetricId, MetricInfo> = {
-  kalori: { tab: 'Kalori', title: 'Kalori, günlük', unit: 'kcal', digits: 0, latest: false, sample: false },
-  kilo: { tab: 'Kilo', title: 'Kilo', unit: 'kg', digits: 1, latest: true, sample: false },
-  nabiz: { tab: 'Nabız', title: 'Dinlenme nabzı', unit: 'bpm', digits: 0, latest: false, sample: true },
-  uyku: { tab: 'Uyku', title: 'Uyku', unit: 'sa', digits: 1, latest: false, sample: false },
+  kalori: { tab: 'Calories', title: 'Calories, daily', unit: 'kcal', digits: 0, latest: false, sample: false },
+  kilo: { tab: 'Weight', title: 'Weight', unit: 'kg', digits: 1, latest: true, sample: false },
+  nabiz: { tab: 'Heart rate', title: 'Resting heart rate', unit: 'bpm', digits: 0, latest: false, sample: true },
+  uyku: { tab: 'Sleep', title: 'Sleep', unit: 'h', digits: 1, latest: false, sample: false },
 };
 
 /** Hours of sleep a night the app aims for. */

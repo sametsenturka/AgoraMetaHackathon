@@ -19,7 +19,7 @@ export const watchFriendIds =
     onSnapshot(friendsCol(uid), (s) => onData(s.docs.map((d) => d.id)), onError);
 
 export async function addFriend(uid: string, friendUid: string): Promise<void> {
-  if (uid === friendUid) throw new Error('Kendini arkadaş olarak ekleyemezsin.');
+  if (uid === friendUid) throw new Error('You can\'t add yourself as a friend.');
   await setDoc(doc(friendsCol(uid), friendUid), { addedAt: serverTimestamp() });
 }
 

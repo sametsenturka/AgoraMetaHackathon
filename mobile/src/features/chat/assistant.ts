@@ -22,11 +22,11 @@ import { busy, current, ensure, findMessage, patchConfirm, patchFollowUp, post, 
  * (log-parse and meal-text) and shown for confirmation before anything is saved.
  */
 
-export const LOG_PROMPT = 'Ne yedin, ne içtin? Yaz, kaydedeyim. Örneğin: öğlen mercimek çorbası ve 2 dilim ekmek, 2 bardak su.';
+export const LOG_PROMPT = 'What did you eat and drink? Type it and I\'ll log it. For example: lentil soup and 2 slices of bread for lunch, 2 glasses of water.';
 const NOT_UNDERSTOOD =
-  'Bunu kayıt olarak anlayamadım. Yediklerini, içtiğin suyu, adım, uyku, sigara ya da alkolü yazabilirsin; skorunla ilgili soru da sorabilirsin.';
-const SETUP_FIRST = 'Önce başlangıç sorularını cevaplayalım: skorun ve günlük hedeflerin onlardan hesaplanıyor.';
-const NOT_CONNECTED = 'Sunucu bağlı değil, bu yüzden skorun hesaplanamıyor. mobile/.env içine EXPO_PUBLIC_AI_URL ekleyip uygulamayı yeniden başlat.';
+  'I couldn\'t read that as a log. You can tell me what you ate, water, steps, sleep, smoking or alcohol, or ask about your score.';
+const SETUP_FIRST = 'Let\'s answer the starter questions first: your score and daily targets are based on them.';
+const NOT_CONNECTED = 'The server is not connected, so your score can\'t be calculated. Add EXPO_PUBLIC_AI_URL to mobile/.env and restart the app.';
 const FOLLOW_UP_KEY = 'agora.followup.asked';
 
 /** What the chat screen knows live: the profile, the closed days and today's log. */
@@ -90,10 +90,10 @@ export function loadSetup(uid: string): void {
 /** What a message asks for: a question about the score, closing the day, or a note to log. */
 export function intentOf(text: string): 'why' | 'summary' | 'next' | 'close' | 'note' {
   const t = text.toLocaleLowerCase('tr');
-  if (t.includes('günü kapat')) return 'close';
-  if (t.includes('neden') && (t.includes('düş') || t.includes('skor'))) return 'why';
-  if (t.includes('özet')) return 'summary';
-  if (t.includes('ne yapsam') || t.includes('işe yarar') || t.includes('ne yapmalı')) return 'next';
+  if (t.includes('günü kapat') || t.includes('close the day') || t.includes('close my day') || t.includes('close today')) return 'close';
+  if ((t.includes('neden') || t.includes('why')) && (t.includes('düş') || t.includes('skor') || t.includes('drop') || t.includes('score') || t.includes('down'))) return 'why';
+  if (t.includes('özet') || t.includes('summar') || t.includes('recap')) return 'summary';
+  if (t.includes('ne yapsam') || t.includes('işe yarar') || t.includes('ne yapmalı') || t.includes('help most') || t.includes('what should i do') || t.includes('what would help')) return 'next';
   return 'note';
 }
 
@@ -104,7 +104,7 @@ function scoreMove(a: number, b: number): string {
   return `${n1(a)} → ${n1(b)} (${signed(b - a, 1)})`;
 }
 
-const badgeLines = (names: string[]) => names.map((name) => `Yeni rozet: ${name}.`);
+const badgeLines = (names: string[]) => names.map((name) => `New badge: ${name}.`);
 
 function postSetupFirst(uid: string) {
   const { messages } = current();
@@ -131,7 +131,7 @@ export async function open(uid: string, params: { q?: string; intent?: string })
       return;
     }
     if (s.messages.length === 0) {
-      say(uid, `Merhaba ${firstName(ctx.profile.displayName)}. Skorunla ilgili bir şey sorabilir ya da bugün ne yediğini, içtiğini yazabilirsin.`);
+      say(uid, `Hi ${firstName(ctx.profile.displayName)}. You can ask about your score or tell me what you ate and drank today.`);
     }
   } finally {
     if (!quiet) busy(uid, -1);
@@ -198,9 +198,9 @@ async function readNote(uid: string, setup: HealthSetupDoc | null, text: string)
   post(uid, { kind: 'confirm', note: text, entry, meal: estimate, questions, state: 'open' });
   // One reading failed (both failing ends above): say which part of the note is missing from the card.
   if (log.status === 'rejected') {
-    say(uid, SERVER_URL ? `Su, adım, uyku, sigara ve alkolü okuyamadım. ${friendlyError(log.reason)}` : 'Sunucu bağlı olmadığı için su, adım, uyku, sigara ve alkolü okuyamadım.');
+    say(uid, SERVER_URL ? `I couldn\'t read water, steps, sleep, smoking and alcohol. ${friendlyError(log.reason)}` : 'The server is not connected, so I couldn\'t read water, steps, sleep, smoking and alcohol.');
   } else if (meal.status === 'rejected') {
-    say(uid, `Yiyecekleri okuyamadım. ${friendlyError(meal.reason)}`);
+    say(uid, `I couldn't read the foods. ${friendlyError(meal.reason)}`);
   }
   return true;
 }
@@ -210,7 +210,7 @@ export async function add(uid: string, id: string): Promise<void> {
   const card = findMessage(id);
   if (card?.kind !== 'confirm' || card.state !== 'open') return;
   patchConfirm(uid, id, { state: 'adding' });
-  post(uid, { kind: 'user', text: 'Ekle' });
+  post(uid, { kind: 'user', text: 'Add' });
   busy(uid, 1);
   try {
     const ctx = await ready(uid);
@@ -238,14 +238,14 @@ export async function add(uid: string, id: string): Promise<void> {
       badges = await recordActivity(uid, { type: 'meal_logged' }, ctx.profile.badges ?? []).catch(() => []);
     }
     // The offline estimate is a fixed sample, not the person's meal: the reply says so.
-    const mealLine = meal ? `${meal.model === 'mock' ? 'Örnek öğün' : 'Öğün'} kaydedildi: ${n0(meal.totalKcal)} kcal.` : null;
+    const mealLine = meal ? `${meal.model === 'mock' ? 'Sample meal' : 'Meal'} logged: ${n0(meal.totalKcal)} kcal.` : null;
     let lines: (string | null)[];
     if (!closed) lines = [afterAdd(card.entry, total ?? ctx.todayLog, current().setup ?? null), mealLine];
-    else if (hasEntry) lines = [mealLine, 'Bugünün skoru zaten kapandı; su, adım ve diğerleri yarından itibaren sayılır.'];
-    else lines = [mealLine, 'Bugünün skoru zaten kapandığı için bu öğün skora sayılmaz.'];
-    patchConfirm(uid, id, { state: 'added', outcome: !closed ? 'Eklendi' : meal ? 'Öğün eklendi' : 'Eklenmedi' });
+    else if (hasEntry) lines = [mealLine, 'Today\'s score is already closed; water, steps and the rest count from tomorrow.'];
+    else lines = [mealLine, 'Today\'s score is already closed, so this meal doesn\'t count toward it.'];
+    patchConfirm(uid, id, { state: 'added', outcome: !closed ? 'Added' : meal ? 'Meal added' : 'Not added' });
     say(uid, [...lines.filter((l) => l !== null), ...badgeLines(badges)].join(' '));
-    if (!closed && card.questions?.length) say(uid, ['Günü kapatmadan önce bunları da yazabilirsin:', ...card.questions].join('\n'));
+    if (!closed && card.questions?.length) say(uid, ['Before you close the day, you can also tell me:', ...card.questions].join('\n'));
   } catch (e) {
     patchConfirm(uid, id, { state: 'open' });
     say(uid, friendlyError(e));
@@ -259,7 +259,7 @@ export async function add(uid: string, id: string): Promise<void> {
 export function fix(uid: string, id: string): string | null {
   const card = findMessage(id);
   if (card?.kind !== 'confirm' || card.state !== 'open') return null;
-  patchConfirm(uid, id, { state: 'dismissed', outcome: 'Eklenmedi' });
+  patchConfirm(uid, id, { state: 'dismissed', outcome: 'Not added' });
   return card.note;
 }
 
@@ -281,8 +281,8 @@ async function closeToday(uid: string, ctx: Live): Promise<void> {
     update(uid, () => ({ closedToday: true }));
     const badges = await recordActivity(uid, { type: 'checkin_done', meta: { streak: day.streak ?? 0 } }, ctx.profile.badges ?? []).catch(() => []);
     const move =
-      Math.abs(day.scoreAfter - day.scoreBefore) < 0.05 ? `Skorun ${n0(day.scoreAfter)}, değişmedi.` : `Skorun ${scoreMove(day.scoreBefore, day.scoreAfter)}.`;
-    const text = [`Gün kapandı. Bugünün puanı ${n0(day.dayScore)}.`, move, ...badgeLines(badges)].join(' ');
+      Math.abs(day.scoreAfter - day.scoreBefore) < 0.05 ? `Your score is ${n0(day.scoreAfter)}, unchanged.` : `Your score: ${scoreMove(day.scoreBefore, day.scoreAfter)}.`;
+    const text = [`Day closed. Today's points: ${n0(day.dayScore)}.`, move, ...badgeLines(badges)].join(' ');
     post(uid, { kind: 'closed', text, items: day.items });
   } catch (e) {
     say(uid, friendlyError(e));
@@ -320,7 +320,7 @@ export async function choose(uid: string, id: string, option: number): Promise<v
     const res = await answerFollowUp(uid, setup, score, question.key, option);
     update(uid, () => ({ setup: res.setup }));
     patchFollowUp(uid, id, { state: 'answered' });
-    say(uid, Math.abs(res.score - score) < 0.05 ? 'Teşekkürler, skorun değişmedi.' : `Teşekkürler. Skorun güncellendi: ${scoreMove(score, res.score)}.`);
+    say(uid, Math.abs(res.score - score) < 0.05 ? 'Thanks, your score is unchanged.' : `Thanks. Your score was updated: ${scoreMove(score, res.score)}.`);
   } catch (e) {
     patchFollowUp(uid, id, { state: 'open', chosen: undefined });
     say(uid, friendlyError(e));

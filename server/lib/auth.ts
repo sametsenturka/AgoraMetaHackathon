@@ -13,7 +13,7 @@ export interface AuthUser {
  */
 export async function requireUser(req: Request): Promise<AuthUser> {
   const match = /^Bearer\s+(\S+)$/i.exec(req.headers.get("authorization")?.trim() ?? "");
-  if (!match) throw new ApiError(401, "UNAUTHENTICATED", "Giriş gerekli: istekte Firebase oturum anahtarı yok.");
+  if (!match) throw new ApiError(401, "UNAUTHENTICATED", "Sign-in required: the request has no Firebase session token.");
   const token = match[1];
 
   const devUid = process.env.AUTH_DEV_UID?.trim();
@@ -26,10 +26,10 @@ export async function requireUser(req: Request): Promise<AuthUser> {
   } catch (err) {
     const code = (err as { code?: unknown }).code;
     if (typeof code === "string" && code.startsWith("auth/")) {
-      throw new ApiError(401, "UNAUTHENTICATED", "Oturum geçersiz ya da süresi dolmuş. Yeniden giriş yap.");
+      throw new ApiError(401, "UNAUTHENTICATED", "The session is invalid or expired. Sign in again.");
     }
     // Not the token's fault, e.g. Google's public keys could not be fetched.
     console.error("[auth] token check failed:", err instanceof Error ? err.message : err);
-    throw new ApiError(503, "AUTH_UNAVAILABLE", "Oturum şu an doğrulanamadı. Biraz sonra tekrar dene.");
+    throw new ApiError(503, "AUTH_UNAVAILABLE", "Could not verify the session right now. Try again in a moment.");
   }
 }

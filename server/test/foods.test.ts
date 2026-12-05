@@ -67,9 +67,9 @@ describe("meal estimate", () => {
     assert.deepEqual(
       e.items.map((i) => [i.name, i.grams, i.kcal]),
       [
-        ["Mercimek çorbası, 1 kase", 250, 188],
-        ["Beyaz ekmek, 2 dilim", 60, 159],
-        ["Çoban salata, 1 porsiyon", 200, 100],
+        ["Lentil soup, 1 bowl", 250, 188],
+        ["White bread, 2 slices", 60, 159],
+        ["Shepherd salad, 1 serving", 200, 100],
       ],
     );
     assert.equal(e.totalKcal, 447);
@@ -95,10 +95,10 @@ describe("meal estimate", () => {
     assert.deepEqual(
       e.items.map((i) => [i.name, i.kcal]),
       [
-        ["Pirinç pilavı, 150 g", 255],
-        ["Ayran, 300 g", 111],
-        ["Ayran, 1 şişe", 111],
-        ["Bal, 2 tatlı kaşığı", 43],
+        ["Rice pilaf, 150 g", 255],
+        ["Ayran (yogurt drink), 300 g", 111],
+        ["Ayran (yogurt drink), 1 bottle", 111],
+        ["Honey, 2 tsp", 43],
       ],
     );
     assert.equal(toUnitId("YEMEK KAŞIĞI"), "yemek_kasigi");
@@ -108,20 +108,20 @@ describe("meal estimate", () => {
   test("a unit the food does not have falls back to one default portion", () => {
     const e = buildMealEstimate({ items: [pick("ayran", "dilim", 3)] }, "m");
     assert.deepEqual([e.items[0].unit, e.items[0].amount, e.items[0].kcal, e.items[0].confidence], ["bardak", 1, 74, "low"]);
-    assert.match(e.note ?? "", /varsayılan ölçüye/);
+    assert.match(e.note ?? "", /default measure/);
     assert.equal(e.confidence, "low");
   });
 
   test("foods outside the table are listed for manual entry", () => {
     const e = buildMealEstimate({ items: [pick(null, "porsiyon", 1, "high", "Suşi"), pick("sushi_roll", "adet", 6, "high", "Maki"), pick("cay", "bardak", 1)] }, "m");
     assert.equal(e.items.length, 1);
-    assert.equal(e.note, "Listede bulunamadı: Suşi, Maki. Bunları elle ekleyebilirsin.");
+    assert.equal(e.note, "Not in the list: Suşi, Maki. You can add them by hand.");
     assert.equal(e.confidence, "low");
   });
 
   test("an empty photo says so", () => {
     const e = buildMealEstimate({ items: [] }, "m");
-    assert.deepEqual([e.items.length, e.totalKcal, e.confidence, e.note], [0, 0, "low", "Fotoğrafta yiyecek ya da içecek bulunamadı."]);
+    assert.deepEqual([e.items.length, e.totalKcal, e.confidence, e.note], [0, 0, "low", "No food or drink found in the photo."]);
   });
 
   test("amounts are kept in bounds", () => {

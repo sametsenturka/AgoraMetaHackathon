@@ -40,9 +40,9 @@ export default function GroupScreen() {
           <Loading />
         ) : (
           <EmptyState
-            title={group ? 'Bu grubun üyesi değilsin' : 'Grup bulunamadı'}
-            body="Gruplara kurumların verdiği QR kod ya da davet koduyla katılırsın."
-            action={<Button label="Gruba katıl" size="md" onPress={() => router.push('/friends/join')} />}
+            title={group ? 'You are not a member of this group' : 'Group not found'}
+            body="You join groups with a QR code or invite code from your organization."
+            action={<Button label="Join a group" size="md" onPress={() => router.push('/friends/join')} />}
           />
         )}
       </Screen>
@@ -65,15 +65,15 @@ export default function GroupScreen() {
   };
 
   const confirmLeave = () => {
-    const message = `${group.name} grubunun sıralamasından çıkarsın. Aynı kodla yeniden katılabilirsin.`;
+    const message = `You will leave the ${group.name} ranking. You can rejoin with the same code.`;
     // Alert has no buttons on the web.
     if (Platform.OS === 'web') {
-      if (globalThis.confirm(`Gruptan ayrıl? ${message}`)) void leave();
+      if (globalThis.confirm(`Leave the group? ${message}`)) void leave();
       return;
     }
-    Alert.alert('Gruptan ayrıl', message, [
-      { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Ayrıl', style: 'destructive', onPress: () => void leave() },
+    Alert.alert('Leave group', message, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Leave', style: 'destructive', onPress: () => void leave() },
     ]);
   };
 
@@ -87,17 +87,17 @@ export default function GroupScreen() {
             <View style={styles.nameRow}>
               <H2 style={{ flexShrink: 1 }}>{group.name}</H2>
               <View>
-                <Tag label="Örnek" />
+                <Tag label="Sample" />
               </View>
             </View>
-            <Small>{`${group.org} · ${n0(group.size)} kişi${standing.leader ? ' · lider sensin' : ''}`}</Small>
+            <Small>{`${group.org} · ${n0(group.size)} people${standing.leader ? ' · you lead' : ''}`}</Small>
           </View>
         </View>
 
         <View style={{ gap: 4 }}>
-          <View style={styles.averageRow} accessible accessibilityLabel={`Grup ortalaması ${standing.average}`}>
+          <View style={styles.averageRow} accessible accessibilityLabel={`Group average ${standing.average}`}>
             <Text style={styles.average}>{standing.average}</Text>
-            <Text style={[typo.body, { color: C.mute }]}>grup ortalaması</Text>
+            <Text style={[typo.body, { color: C.mute }]}>group average</Text>
           </View>
           <ChangePill delta={standing.weekChange} since="week" />
         </View>
@@ -105,23 +105,23 @@ export default function GroupScreen() {
         <Card style={{ gap: S.sm }}>
           <View style={styles.goalHead}>
             <Text style={typo.section} accessibilityRole="header">
-              Bu haftanın hedefi
+              This week's goal
             </Text>
-            <Small>{goal.daysLeft} gün kaldı</Small>
+            <Small>{goal.daysLeft} days left</Small>
           </View>
           <Text style={typo.bodySemibold}>{goal.title}</Text>
           <ProgressBar value={goal.done / goal.total} />
-          <Text style={[typo.small, styles.tabular]}>{`${n0(goal.total)} kayıttan ${countOf(goal.done)} girildi`}</Text>
+          <Text style={[typo.small, styles.tabular]}>{`${countOf(goal.done)} of ${n0(goal.total)} entries logged`}</Text>
         </Card>
 
-        <Section title="Grup sıralaması">
+        <Section title="Group ranking">
           <RankList items={standing.rows.map((r) => ({ id: r.me ? 'me' : r.name, rank: r.rank, name: r.name, me: r.me, score: r.score, delta: r.delta }))} />
-          {group.spread ? <Small>{`${n0(group.size)} kişiden ilk ${group.members.length} kişi ve senin yerin gösteriliyor.`}</Small> : null}
+          {group.spread ? <Small>{`Showing the top ${group.members.length} of ${n0(group.size)} people and your place.`}</Small> : null}
         </Section>
 
-        <Button label="Grubun QR kodunu göster" variant="outline" onPress={() => setQrOpen(true)} style={{ height: 48 }} />
+        <Button label="Show the group QR code" variant="outline" onPress={() => setQrOpen(true)} style={{ height: 48 }} />
         {error ? <Notice tone="error">{friendlyError(error)}</Notice> : null}
-        <Button label="Gruptan ayrıl" variant="quiet" onPress={confirmLeave} loading={leaving} />
+        <Button label="Leave group" variant="quiet" onPress={confirmLeave} loading={leaving} />
       </Screen>
       <GroupQrModal group={group} visible={qrOpen} onClose={() => setQrOpen(false)} />
     </>

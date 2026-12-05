@@ -45,23 +45,23 @@ export default function NewPostScreen() {
     <Screen edges={['bottom']}>
       {error && <Notice tone="error">{error}</Notice>}
       <Field
-        label="Ne paylaşmak istersin?"
+        label="What would you like to share?"
         value={text}
         onChangeText={setText}
         multiline
         maxLength={MAX_POST_LENGTH}
-        placeholder="İyi bir gece, bir öğün, küçük bir başarı…"
+        placeholder="A good night, a meal, a small win…"
       />
       <Small>
         {text.length}/{MAX_POST_LENGTH}
       </Small>
       {image && <Image source={{ uri: image.uri }} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 6 }} resizeMode="cover" />}
       <Row style={{ flexWrap: 'wrap' }}>
-        <Ghost small label={image ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle'} onPress={() => attach('library')} />
-        <Ghost small label="Kamera" onPress={() => attach('camera')} />
-        {image && <Ghost small label="Fotoğrafı kaldır" onPress={() => setImage(null)} />}
+        <Ghost small label={image ? 'Change photo' : 'Add photo'} onPress={() => attach('library')} />
+        <Ghost small label="Camera" onPress={() => attach('camera')} />
+        {image && <Ghost small label="Remove photo" onPress={() => setImage(null)} />}
       </Row>
-      <Pill label="Paylaş" onPress={submit} loading={busy} disabled={!text.trim() && !image} />
+      <Pill label="Share" onPress={submit} loading={busy} disabled={!text.trim() && !image} />
     </Screen>
   );
 }

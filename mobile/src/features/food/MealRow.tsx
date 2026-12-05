@@ -18,9 +18,9 @@ export function MealRow({ slot, meal, last, onDelete }: { slot: string; meal: Wi
     <Pressable
       onLongPress={onDelete}
       accessibilityRole="button"
-      accessibilityLabel={`${slot} ${time}: ${foods}, ${n0(meal.totalKcal)} kcal${sample ? ', örnek tahmin' : ''}`}
-      accessibilityHint="Silmek için basılı tut"
-      accessibilityActions={[{ name: 'delete', label: 'Öğünü sil' }]}
+      accessibilityLabel={`${slot} ${time}: ${foods}, ${n0(meal.totalKcal)} kcal${sample ? ', sample estimate' : ''}`}
+      accessibilityHint="Press and hold to delete"
+      accessibilityActions={[{ name: 'delete', label: 'Delete meal' }]}
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === 'delete') onDelete();
       }}
@@ -31,7 +31,7 @@ export function MealRow({ slot, meal, last, onDelete }: { slot: string; meal: Wi
           <Text style={typo.bodySemibold}>
             {slot} <Text style={styles.time}>{time}</Text>
           </Text>
-          {sample ? <Tag label="Örnek" /> : null}
+          {sample ? <Tag label="Sample" /> : null}
         </Row>
         <Text style={styles.foods} numberOfLines={2}>
           {foods}
@@ -42,14 +42,14 @@ export function MealRow({ slot, meal, last, onDelete }: { slot: string; meal: Wi
   );
 }
 
-/** A slot with nothing logged yet: "Henüz girilmedi" and "+ Ekle". */
+/** A slot with nothing logged yet: "Not logged yet" and "+ Add". */
 export function EmptySlotRow({ slot, addLabel, last, onAdd }: { slot: string; addLabel: string; last: boolean; onAdd: () => void }) {
   return (
     <View style={[styles.row, !last && styles.line]}>
       <View style={styles.thumbEmpty} />
       <View style={styles.body}>
         <Text style={typo.bodySemibold}>{slot}</Text>
-        <Text style={styles.foods}>Henüz girilmedi</Text>
+        <Text style={styles.foods}>Not logged yet</Text>
       </View>
       <Pressable
         onPress={onAdd}
@@ -57,7 +57,7 @@ export function EmptySlotRow({ slot, addLabel, last, onAdd }: { slot: string; ad
         accessibilityLabel={addLabel}
         hitSlop={{ left: 12, right: 12 }}
         style={({ pressed }) => [styles.add, pressed && { opacity: 0.6 }]}>
-        <Text style={typo.bodySemibold}>+ Ekle</Text>
+        <Text style={typo.bodySemibold}>+ Add</Text>
       </Pressable>
     </View>
   );

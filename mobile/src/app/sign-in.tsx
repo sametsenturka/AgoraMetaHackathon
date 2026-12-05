@@ -30,25 +30,25 @@ export default function SignInScreen() {
     <Screen>
       <View style={{ gap: 10, marginTop: 24 }}>
         <Mono>HealthOps</Mono>
-        <H1>Sağlığın tek bir sayıda.</H1>
+        <H1>Your health in one number.</H1>
         <Body style={{ color: C.mute }}>
-          Kısa bir anketle sağlık skorunu öğren. Öğünlerin, uykun, adımların, suyun, sigara ve alkolle skorun her gün biraz değişir.
+          Get your health score from a short survey. Your meals, sleep, steps, water, smoking and alcohol move it a little every day.
         </Body>
       </View>
 
       {error && <Notice tone="error">{error}</Notice>}
 
       <Card>
-        <H3>Hemen dene</H3>
-        <Small>Ece’nin iki haftalık verisiyle dolu bir demo hesabı açar. Hiçbir şey yazman gerekmez.</Small>
-        <Pill label="Demo ile dene" onPress={() => run('demo', signInDemo)} loading={busy === 'demo'} disabled={busy !== null} />
-        {busy === 'demo' && <Small>İki haftalık geçmiş puanlanıyor, birkaç saniye sürebilir…</Small>}
+        <H3>Try it now</H3>
+        <Small>Opens a demo account filled with two weeks of Ece's data. No typing needed.</Small>
+        <Pill label="Try the demo" onPress={() => run('demo', signInDemo)} loading={busy === 'demo'} disabled={busy !== null} />
+        {busy === 'demo' && <Small>Scoring two weeks of history, this may take a few seconds…</Small>}
       </Card>
 
       <Card>
-        <H3>Giriş yap</H3>
+        <H3>Sign in</H3>
         <Field
-          label="E-posta"
+          label="Email"
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -56,17 +56,17 @@ export default function SignInScreen() {
           keyboardType="email-address"
           textContentType="emailAddress"
         />
-        <Field label="Şifre" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" />
+        <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" />
         <Pill
-          label="Giriş yap"
+          label="Sign in"
           onPress={() => run('email', () => signIn(email, password))}
           loading={busy === 'email'}
           disabled={busy !== null || !email || !password}
         />
-        <Ghost label="Hesap oluştur" onPress={() => router.push('/sign-up')} />
+        <Ghost label="Create account" onPress={() => router.push('/sign-up')} />
       </Card>
 
-      <Small>Alışkanlık skoru, tanı değildir. Tıbbi tavsiye değildir.</Small>
+      <Small>A habit score, not a diagnosis. Not medical advice.</Small>
     </Screen>
   );
 }

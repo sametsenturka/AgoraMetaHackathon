@@ -1,88 +1,54 @@
 import { n0 } from '@/lib/format';
 
-/** Turkish wording for the Friends screens: suffixes after names and numbers, name lists, share texts. */
+/** English wording for the Friends screens: possessives, counts, name lists, share texts. */
 
-const VOWELS = 'aıoueiöü';
-
-/** Lowercase, with â, î, û read as a, i, u (they harmonize the same way). */
-const plain = (word: string) => word.toLocaleLowerCase('tr').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u');
-
-const endsInVowel = (word: string) => {
-  const last = plain(word).slice(-1);
-  return last !== '' && VOWELS.includes(last);
-};
-
-/** The vowel of a four-way suffix (ı, i, u, ü) after `word`. */
-function harmony(word: string): string {
-  const w = plain(word);
-  for (let i = w.length - 1; i >= 0; i--) {
-    const v = w[i];
-    if (VOWELS.includes(v)) return 'aı'.includes(v) ? 'ı' : 'ei'.includes(v) ? 'i' : 'ou'.includes(v) ? 'u' : 'ü';
-  }
-  return 'i';
-}
-
-/** "Ece" → "Ece'nin", "Mert" → "Mert'in", "Arda" → "Arda'nın". */
+/** "Ece" → "Ece's", "James" → "James'". */
 export function genitive(name: string): string {
-  return `${name}'${endsInVowel(name) ? 'n' : ''}${harmony(name)}n`;
+  return /s$/i.test(name) ? `${name}'` : `${name}'s`;
 }
 
-const ONES = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
-const TENS = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
-
-/** The word a number ends with when read aloud: 24 → "dört", 30 → "otuz", 1000 → "bin". */
-function lastWord(n: number): string {
-  const x = Math.abs(Math.round(n));
-  if (x % 10 || x === 0) return ONES[x % 10];
-  if (x % 100) return TENS[(x % 100) / 10];
-  if (x % 1000) return 'yüz';
-  if (x % 1e6) return 'bin';
-  return x % 1e9 ? 'milyon' : 'milyar';
-}
-
-/** 24 → "24'ü", 642 → "642'si", 1000 → "1.000'i", as in "30 kayıttan 24'ü". */
+/** 24 → "24", 1000 → "1,000", as in "24 of 30 entries". */
 export function countOf(n: number): string {
-  const word = lastWord(n);
-  return `${n0(n)}'${endsInVowel(word) ? 's' : ''}${harmony(word)}`;
+  return n0(n);
 }
 
-/** ["Ece", "Arda", "Emre"] → "Ece, Arda ve Emre". */
+/** ["Ece", "Arda", "Emre"] → "Ece, Arda and Emre". */
 export function listNames(names: readonly string[]): string {
   if (names.length < 2) return names[0] ?? '';
-  return `${names.slice(0, -1).join(', ')} ve ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
-/** The ranking banner: "Ece, Arda ve Emre dünden yükseldi"; past three names, "ve 2 kişi daha". */
+/** The ranking banner: "Ece, Arda and Emre went up since yesterday"; past three names, "2 more". */
 export function risersLine(names: readonly string[]): string {
-  const shown = names.length > 3 ? [...names.slice(0, 3), `${names.length - 3} kişi daha`] : names;
-  return `${listNames(shown)} dünden yükseldi`;
+  const shown = names.length > 3 ? [...names.slice(0, 3), `${names.length - 3} more`] : names;
+  return `${listNames(shown)} went up since yesterday`;
 }
 
-/** "Dünden 4 puan yukarıda", "Geçen haftadan 2 puan aşağıda", "Dünle aynı". */
+/** "4 points up from yesterday", "2 points down from last week", "Same as yesterday". */
 export function changeText(delta: number, since: 'day' | 'week'): string {
   const d = Math.round(delta);
-  if (d === 0) return since === 'day' ? 'Dünle aynı' : 'Geçen haftayla aynı';
-  return `${since === 'day' ? 'Dünden' : 'Geçen haftadan'} ${Math.abs(d)} puan ${d > 0 ? 'yukarıda' : 'aşağıda'}`;
+  if (d === 0) return since === 'day' ? 'Same as yesterday' : 'Same as last week';
+  return `${Math.abs(d)} ${Math.abs(d) === 1 ? 'point' : 'points'} ${d > 0 ? 'up' : 'down'} from ${since === 'day' ? 'yesterday' : 'last week'}`;
 }
 
-/** The same change for screen readers: "dünden 4 yukarı". */
+/** The same change for screen readers: "up 4 since yesterday". */
 export function changeWords(delta: number): string {
   const d = Math.round(delta);
-  return d === 0 ? 'dünle aynı' : `dünden ${Math.abs(d)} ${d > 0 ? 'yukarı' : 'aşağı'}`;
+  return d === 0 ? 'same as yesterday' : `${d > 0 ? 'up' : 'down'} ${Math.abs(d)} since yesterday`;
 }
 
-/** Share text of "Tebrik et" on the ranking: everyone who went up since yesterday. */
+/** Share text of "Cheer" on the ranking: everyone who went up since yesterday. */
 export function cheerRisers(names: readonly string[]): string {
   return names.length === 1
-    ? `Tebrikler ${names[0]}! Agora'daki sağlık skorun dünden yükseldi.`
-    : `Tebrikler ${listNames(names)}! Agora'daki sağlık skorlarınız dünden yükseldi.`;
+    ? `Congrats ${names[0]}! Your Agora health score went up since yesterday.`
+    : `Congrats ${listNames(names)}! Your Agora health scores went up since yesterday.`;
 }
 
-/** Share text of "Tebrik et" on a friend's page, from what is public: the change, the streak or the score. */
+/** Share text of "Cheer" on a friend's page, from what is public: the change, the streak or the score. */
 export function cheerPerson(name: string, p: { score: number | null; delta: number | null; streak: number }): string {
   const up = p.delta === null ? 0 : Math.round(p.delta);
-  if (up > 0) return `Tebrikler ${name}! Agora'daki sağlık skorun dünden ${up} puan yükseldi.`;
-  if (p.streak >= 2) return `Tebrikler ${name}! Agora'da ${p.streak} gündür kayıt serini sürdürüyorsun.`;
-  if (p.score !== null) return `Tebrikler ${name}! Agora'daki sağlık skorun ${p.score} / 1000.`;
-  return `Tebrikler ${name}! Agora'da böyle devam.`;
+  if (up > 0) return `Congrats ${name}! Your Agora health score went up ${up} ${up === 1 ? 'point' : 'points'} since yesterday.`;
+  if (p.streak >= 2) return `Congrats ${name}! You've kept your Agora logging streak going for ${p.streak} days.`;
+  if (p.score !== null) return `Congrats ${name}! Your Agora health score is ${p.score} / 1000.`;
+  return `Congrats ${name}! Keep it up on Agora.`;
 }

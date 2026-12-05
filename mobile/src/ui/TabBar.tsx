@@ -11,7 +11,7 @@ import { C, F, MAX_WIDTH, SHADOW, typo } from './theme';
 /** The five tabs, in order. Other routes in app/(tabs) (older screens) get no button. */
 const TABS: readonly { name: string; label: string; icon: GlyphName | null }[] = [
   { name: 'index', label: 'Home', icon: 'home' },
-  { name: 'food', label: 'Yemek', icon: 'food' },
+  { name: 'food', label: 'Food', icon: 'food' },
   { name: 'workout', label: 'Workout', icon: 'workout' },
   { name: 'friends', label: 'Friends', icon: 'friends' },
   { name: 'you', label: 'You', icon: null },

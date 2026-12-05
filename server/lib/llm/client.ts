@@ -115,7 +115,7 @@ async function completeWith(
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
         // Header values must be ASCII.
-        "X-Title": "Saglik Skoru",
+        "X-Title": "Health Score",
       },
       body: JSON.stringify({
         model,

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 export const metadata = {
-  title: "Sağlık skoru servisi",
-  description: "Mobil uygulamanın skor ve model uç noktaları.",
+  title: "Health score service",
+  description: "Score and model endpoints for the mobile app.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -22,7 +22,7 @@ export const POST = route(
       maxTokens: 700,
       messages: [
         { role: "system", content: MEAL_TEXT_SYSTEM_PROMPT },
-        { role: "user", content: `Öğün:\n"""\n${redact(text).replace(/"""/g, '"')}\n"""` },
+        { role: "user", content: `Meal:\n"""\n${redact(text).replace(/"""/g, '"')}\n"""` },
       ],
     });
     return Response.json(buildMealEstimate(data, model, "text"));

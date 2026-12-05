@@ -12,12 +12,12 @@ import { C, S } from '@/ui/theme';
 
 /** Answer 0 is the least healthy, 4 the most; the server turns them into the engine's fractions. */
 const QUESTIONS: { key: keyof SurveyAnswers; q: string; options: string[] }[] = [
-  { key: 'activity', q: 'Normal bir haftada ne kadar hareketlisin?', options: ['Neredeyse hiç', 'Biraz', 'Orta', 'Sık', 'Her gün'] },
-  { key: 'sleep', q: 'Genelde nasıl uyuyorsun?', options: ['Çok kötü', 'Kötü', 'İdare eder', 'İyi', 'Çok iyi'] },
-  { key: 'diet', q: 'Beslenmen ne kadar dengeli?', options: ['Hiç değil', 'Nadiren', 'Bazen', 'Çoğunlukla', 'Her zaman'] },
-  { key: 'alcohol', q: 'Ne kadar alkol alıyorsun?', options: ['Her gün', 'Haftada çok', 'Haftada az', 'Nadiren', 'Hiç'] },
-  { key: 'stress', q: 'Gün içinde ne kadar stresli hissediyorsun?', options: ['Hep', 'Sık', 'Bazen', 'Nadiren', 'Hiç'] },
-  { key: 'sugaryDrinks', q: 'Şekerli içecekleri ne sıklıkla içiyorsun?', options: ['Her gün', 'Çoğu gün', 'Haftada', 'Nadiren', 'Hiç'] },
+  { key: 'activity', q: 'How active are you in a normal week?', options: ['Hardly at all', 'A little', 'Moderately', 'Often', 'Every day'] },
+  { key: 'sleep', q: 'How do you usually sleep?', options: ['Very badly', 'Badly', 'OK', 'Well', 'Very well'] },
+  { key: 'diet', q: 'How balanced is your diet?', options: ['Not at all', 'Rarely', 'Sometimes', 'Mostly', 'Always'] },
+  { key: 'alcohol', q: 'How much alcohol do you drink?', options: ['Every day', 'A lot each week', 'A little each week', 'Rarely', 'Never'] },
+  { key: 'stress', q: 'How stressed do you feel during the day?', options: ['Always', 'Often', 'Sometimes', 'Rarely', 'Never'] },
+  { key: 'sugaryDrinks', q: 'How often do you have sugary drinks?', options: ['Every day', 'Most days', 'Weekly', 'Rarely', 'Never'] },
 ];
 
 type Smoking = 'never' | 'former' | 'current';
@@ -58,52 +58,52 @@ export default function HealthSetupScreen() {
   };
 
   const yesNo = [
-    { value: 0, label: 'Hayır' },
-    { value: 1, label: 'Evet' },
+    { value: 0, label: 'No' },
+    { value: 1, label: 'Yes' },
   ];
 
   return (
     <Screen edges={['bottom']}>
-      <Small>Yaklaşık iki dakika. Cevapların gizli kalır; sıralamada yalnızca skorun görünür.</Small>
+      <Small>About two minutes. Your answers stay private; only your score appears in the ranking.</Small>
       {error && <Notice tone="error">{error}</Notice>}
 
       <Card>
-        <Mono>Vücut</Mono>
+        <Mono>Body</Mono>
         <Segmented
           options={[
-            { value: 'female', label: 'Kadın' },
-            { value: 'male', label: 'Erkek' },
+            { value: 'female', label: 'Female' },
+            { value: 'male', label: 'Male' },
           ]}
           value={body.sex}
           onChange={(sex) => setBody((b) => ({ ...b, sex }))}
         />
-        <LabeledSlider label="Yaş" value={body.age} min={18} max={80} step={1} format={(v) => `${v}`} onChange={(age) => setBody((b) => ({ ...b, age }))} />
-        <LabeledSlider label="Boy" value={body.heightCm} min={140} max={210} step={1} format={(v) => `${v} cm`} onChange={(heightCm) => setBody((b) => ({ ...b, heightCm }))} />
-        <LabeledSlider label="Kilo" value={body.weightKg} min={40} max={160} step={1} format={(v) => `${v} kg`} onChange={(weightKg) => setBody((b) => ({ ...b, weightKg }))} />
+        <LabeledSlider label="Age" value={body.age} min={18} max={80} step={1} format={(v) => `${v}`} onChange={(age) => setBody((b) => ({ ...b, age }))} />
+        <LabeledSlider label="Height" value={body.heightCm} min={140} max={210} step={1} format={(v) => `${v} cm`} onChange={(heightCm) => setBody((b) => ({ ...b, heightCm }))} />
+        <LabeledSlider label="Weight" value={body.weightKg} min={40} max={160} step={1} format={(v) => `${v} kg`} onChange={(weightKg) => setBody((b) => ({ ...b, weightKg }))} />
       </Card>
 
       <Card>
-        <Mono>Tütün</Mono>
+        <Mono>Tobacco</Mono>
         <Segmented
           options={[
-            { value: 'never', label: 'Hiç içmedim' },
-            { value: 'former', label: 'Bıraktım' },
-            { value: 'current', label: 'İçiyorum' },
+            { value: 'never', label: 'Never smoked' },
+            { value: 'former', label: 'Quit' },
+            { value: 'current', label: 'I smoke' },
           ]}
           value={smoking}
           onChange={setSmoking}
         />
-        {smoking === 'current' && <LabeledSlider label="Günde sigara" value={perDay} min={1} max={40} step={1} format={(v) => `${v}`} onChange={setPerDay} />}
-        {smoking === 'former' && <LabeledSlider label="Bırakalı kaç yıl" value={yearsSinceQuit} min={0} max={30} step={1} format={(v) => `${v} yıl`} onChange={setYearsSinceQuit} />}
-        <LabeledSlider label="Haftada nargile" value={hookahPerWeek} min={0} max={14} step={1} format={(v) => `${v}`} onChange={setHookah} />
-        <Small style={{ color: C.ink }}>Elektronik sigara</Small>
+        {smoking === 'current' && <LabeledSlider label="Cigarettes a day" value={perDay} min={1} max={40} step={1} format={(v) => `${v}`} onChange={setPerDay} />}
+        {smoking === 'former' && <LabeledSlider label="Years since quitting" value={yearsSinceQuit} min={0} max={30} step={1} format={(v) => `${v} yr`} onChange={setYearsSinceQuit} />}
+        <LabeledSlider label="Hookah per week" value={hookahPerWeek} min={0} max={14} step={1} format={(v) => `${v}`} onChange={setHookah} />
+        <Small style={{ color: C.ink }}>E-cigarettes</Small>
         <Segmented options={yesNo} value={eCigarette ? 1 : 0} onChange={(v) => setECig(v === 1)} />
-        <Small style={{ color: C.ink }}>Evde ya da işte düzenli pasif içicilik</Small>
+        <Small style={{ color: C.ink }}>Regular secondhand smoke at home or work</Small>
         <Segmented options={yesNo} value={passive ? 1 : 0} onChange={(v) => setPassive(v === 1)} />
       </Card>
 
       <Card>
-        <Mono>Yaşam tarzı</Mono>
+        <Mono>Lifestyle</Mono>
         {QUESTIONS.map((q) => (
           <View key={q.key} style={styles.question}>
             <H3 style={{ fontSize: 16 }}>{q.q}</H3>
@@ -116,8 +116,8 @@ export default function HealthSetupScreen() {
         ))}
       </Card>
 
-      <Pill label="Skorumu göster" onPress={submit} loading={busy} />
-      <Text style={styles.fine}>Alışkanlık skoru, tanı değildir. Tıbbi tavsiye değildir.</Text>
+      <Pill label="Show my score" onPress={submit} loading={busy} />
+      <Text style={styles.fine}>A habit score, not a diagnosis. Not medical advice.</Text>
     </Screen>
   );
 }

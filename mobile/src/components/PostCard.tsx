@@ -14,10 +14,10 @@ import { C, S } from '@/ui/theme';
 function timeAgo(ts: Timestamp | undefined): string {
   if (!ts) return '';
   const s = (Date.now() - ts.toMillis()) / 1000;
-  if (s < 60) return 'az önce';
-  if (s < 3600) return `${Math.floor(s / 60)} dk önce`;
-  if (s < 86400) return `${Math.floor(s / 3600)} sa önce`;
-  return `${Math.floor(s / 86400)} gün önce`;
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  return `${Math.floor(s / 86400)} d ago`;
 }
 
 export function PostCard({ post }: { post: WithId<PostDoc> }) {
@@ -62,12 +62,12 @@ export function PostCard({ post }: { post: WithId<PostDoc> }) {
           <Text style={styles.name}>{post.authorName}</Text>
           <Small>{timeAgo(post.createdAt)}</Small>
         </View>
-        {post.authorId === uid && <Ghost small label={confirming ? 'Silmek için dokun' : 'Sil'} onPress={remove} />}
+        {post.authorId === uid && <Ghost small label={confirming ? 'Tap to delete' : 'Delete'} onPress={remove} />}
       </Row>
       {post.text ? <Body>{post.text}</Body> : null}
       {post.image && <Image source={{ uri: post.image }} style={styles.image} resizeMode="cover" />}
       {error && <Small style={{ color: C.acc }}>{error}</Small>}
-      <Pressable onPress={toggleLike} disabled={busy} accessibilityRole="button" accessibilityLabel={liked.data ? 'Beğeniyi geri al' : 'Beğen'} style={styles.like}>
+      <Pressable onPress={toggleLike} disabled={busy} accessibilityRole="button" accessibilityLabel={liked.data ? 'Unlike' : 'Like'} style={styles.like}>
         <Icon
           name={liked.data ? { ios: 'heart.fill', android: 'favorite', web: 'favorite' } : { ios: 'heart', android: 'favorite_border', web: 'favorite_border' }}
           color={liked.data ? C.acc : C.ink}

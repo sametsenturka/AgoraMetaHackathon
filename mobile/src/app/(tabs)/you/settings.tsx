@@ -81,45 +81,45 @@ export default function SettingsScreen() {
   }
 
   function confirmSignOut() {
-    const message = demo ? 'Bu bir demo hesabı: çıkış yaparsan bir daha açılamaz.' : 'Tekrar girmek için e-posta adresin ve şifren gerekecek.';
+    const message = demo ? 'This is a demo account: if you sign out it can\'t be opened again.' : 'You will need your email and password to sign back in.';
     // Alert has no buttons on the web.
     if (Platform.OS === 'web') {
-      if (window.confirm(`Çıkış yapılsın mı?\n${message}`)) void signOut();
+      if (window.confirm(`Sign out?\n${message}`)) void signOut();
       return;
     }
-    Alert.alert('Çıkış yapılsın mı?', message, [
-      { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Çıkış yap', style: 'destructive', onPress: () => void signOut() },
+    Alert.alert('Sign out?', message, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign out', style: 'destructive', onPress: () => void signOut() },
     ]);
   }
 
   return (
     <Screen contentStyle={{ paddingTop: S.md }}>
-      <BackLink label="Bugün" />
-      <H2>Profil ve ayarlar</H2>
+      <BackLink label="Today" />
+      <H2>Profile and settings</H2>
       {error ? <Notice tone="error">{error}</Notice> : null}
       {setup.error ? <Notice tone="error">{friendlyError(setup.error)}</Notice> : null}
       {prefs.error ? <Notice tone="error">{friendlyError(prefs.error)}</Notice> : null}
 
-      <Section title="Günlük hedeflerin">
+      <Section title="Your daily targets">
         <ListCard>
-          <ListRow title="Uyku" right={<Value>{`${SLEEP_TARGET_H} sa`}</Value>} />
-          <ListRow title="Adım" right={<Value>{targets ? n0(targets.steps) : '—'}</Value>} />
-          <ListRow title="Su" right={<Value>{targets ? water(targets.waterMl) : '—'}</Value>} />
-          <ListRow title="Kalori" right={<Value>{targets ? `${n0(targets.kcal)} kcal` : '—'}</Value>} last />
+          <ListRow title="Sleep" right={<Value>{`${SLEEP_TARGET_H} h`}</Value>} />
+          <ListRow title="Steps" right={<Value>{targets ? n0(targets.steps) : '—'}</Value>} />
+          <ListRow title="Water" right={<Value>{targets ? water(targets.waterMl) : '—'}</Value>} />
+          <ListRow title="Calories" right={<Value>{targets ? `${n0(targets.kcal)} kcal` : '—'}</Value>} last />
         </ListCard>
-        <Small>Hedefler boy, kilo ve yaşından hesaplanır.</Small>
+        <Small>Targets are based on your height, weight and age.</Small>
       </Section>
 
-      <Section title="Bağlantılar">
+      <Section title="Connections">
         <ListCard>
           <ListRow
-            title="Telefonun sağlık verisi"
-            subtitle="Uyku ve adım"
+            title="Your phone's health data"
+            subtitle="Sleep and steps"
             right={
               // Tag aligns itself to the top; the wrapper keeps it centred in the row.
               <View>
-                <Tag label="Yakında" />
+                <Tag label="Soon" />
               </View>
             }
             minHeight={56}
@@ -128,59 +128,59 @@ export default function SettingsScreen() {
         </ListCard>
       </Section>
 
-      <Section title="Bildirimler">
+      <Section title="Notifications">
         <ListCard>
           <ToggleRow
-            title="Akşam hatırlatması"
-            subtitle="Her gün 21:00"
+            title="Evening reminder"
+            subtitle="Every day at 21:00"
             value={prefs.data.eveningReminder}
             onChange={(v) => void save({ eveningReminder: v })}
             disabled={prefs.loading}
           />
           <ToggleRow
-            title="Arkadaş tebrikleri"
-            subtitle="Biri seni tebrik edince"
+            title="Friend congrats"
+            subtitle="When someone congratulates you"
             value={prefs.data.cheers}
             onChange={(v) => void save({ cheers: v })}
             disabled={prefs.loading}
             last
           />
         </ListCard>
-        <Small>Bildirim gönderimi bu sürümde yok; tercihin kaydedilir.</Small>
+        <Small>This version doesn't send notifications yet; your choice is saved.</Small>
       </Section>
 
-      <Section title="Gizlilik">
+      <Section title="Privacy">
         <ListCard>
           <Pressable
             onPress={() => setPrivacyOpen((o) => !o)}
             accessibilityRole="button"
-            accessibilityLabel="Arkadaşların ne görür: skor, seri ve rozetler"
+            accessibilityLabel="What your friends see: score, streak and badges"
             accessibilityState={{ expanded: privacyOpen }}
             style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}>
             <View style={styles.grow}>
-              <Text style={typo.body}>Arkadaşların ne görür</Text>
-              <Text style={typo.small}>Skor, seri ve rozetler</Text>
+              <Text style={typo.body}>What your friends see</Text>
+              <Text style={typo.small}>Score, streak and badges</Text>
             </View>
             <Text style={[typo.body, styles.chevron, privacyOpen && styles.chevronOpen]}>›</Text>
           </Pressable>
           {privacyOpen ? (
             <Text style={[typo.small, styles.explain]}>
-              Arkadaşların adını, sağlık skorunu ve dünden değişimini, kayıt serini ve rozetlerini görür. Öğünlerini, sohbet notlarını, uyku, adım ve
-              kilo kayıtlarını göremez.
+              Your friends see your name, health score and its change since yesterday, your logging streak and badges. They can't see your meals, chat notes, or sleep, steps and
+              weight logs.
             </Text>
           ) : null}
         </ListCard>
       </Section>
 
-      <Section title="Hesap">
+      <Section title="Account">
         <ListCard>
           <ListRow
             title={author.displayName}
-            subtitle={demo ? 'Demo hesabı' : (user?.email ?? undefined)}
+            subtitle={demo ? 'Demo account' : (user?.email ?? undefined)}
             left={<Avatar letter={author.avatar} size={36} />}
             minHeight={56}
           />
-          <ListRow title="Çıkış yap" onPress={confirmSignOut} accessibilityLabel="Hesaptan çıkış yap" minHeight={48} last />
+          <ListRow title="Sign out" onPress={confirmSignOut} accessibilityLabel="Sign out of your account" minHeight={48} last />
         </ListCard>
       </Section>
     </Screen>

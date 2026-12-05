@@ -4,12 +4,12 @@ import { Row, Small } from '@/ui/components';
 import { C, S, typo } from '@/ui/theme';
 
 export const ITEM_LABELS: Record<string, string> = {
-  nutrition: 'Beslenme',
-  activity: 'Aktivite',
-  tobacco: 'Sigara',
-  sleep: 'Uyku',
-  water: 'Su',
-  alcohol: 'Alkol',
+  nutrition: 'Nutrition',
+  activity: 'Activity',
+  tobacco: 'Smoking',
+  sleep: 'Sleep',
+  water: 'Water',
+  alcohol: 'Alcohol',
 };
 
 const ORDER = ['nutrition', 'activity', 'sleep', 'water', 'tobacco', 'alcohol'];
@@ -24,7 +24,7 @@ export function DayItems({ items }: { items: Record<string, number | null> }) {
           <Row key={k} gap={S.sm}>
             <Text style={styles.name}>{ITEM_LABELS[k]}</Text>
             <View style={styles.track}>{v !== null && <View style={[styles.fill, { width: `${Math.max(2, Math.round(v * 100))}%` }]} />}</View>
-            <Small style={styles.value}>{v === null ? 'girilmedi' : `%${Math.round(v * 100)}`}</Small>
+            <Small style={styles.value}>{v === null ? 'not logged' : `${Math.round(v * 100)}%`}</Small>
           </Row>
         );
       })}

@@ -31,16 +31,16 @@ const meal = (items: MealItem[], extra: Omit<NutritionTotals, 'kcal' | 'protein'
 const BREAKFASTS: Meal[] = [
   meal(
     [
-      { name: 'Menemen, 1 porsiyon', kcal: 240, protein: 14, carbs: 8, fat: 17 },
-      { name: 'Ekmek, 2 dilim', kcal: 160, protein: 6, carbs: 30, fat: 2 },
-      { name: 'Çay, 1 bardak', kcal: 2, protein: 0, carbs: 0, fat: 0 },
+      { name: 'Menemen (eggs with tomato), 1 serving', kcal: 240, protein: 14, carbs: 8, fat: 17 },
+      { name: 'Bread, 2 slices', kcal: 160, protein: 6, carbs: 30, fat: 2 },
+      { name: 'Tea, 1 glass', kcal: 2, protein: 0, carbs: 0, fat: 0 },
     ],
     { freeSugar: 1, satFat: 5, fiber: 4, salt: 1.6, fruitVegPortions: 1.5 },
   ),
   meal(
     [
-      { name: 'Simit, 1 adet', kcal: 280, protein: 9, carbs: 52, fat: 4 },
-      { name: 'Çay, 1 bardak', kcal: 2, protein: 0, carbs: 0, fat: 0 },
+      { name: 'Simit (sesame bagel), 1 piece', kcal: 280, protein: 9, carbs: 52, fat: 4 },
+      { name: 'Tea, 1 glass', kcal: 2, protein: 0, carbs: 0, fat: 0 },
     ],
     { freeSugar: 3, satFat: 1, fiber: 2, salt: 1.2, fruitVegPortions: 0 },
   ),
@@ -49,16 +49,16 @@ const BREAKFASTS: Meal[] = [
 const LUNCHES: Meal[] = [
   meal(
     [
-      { name: 'Tavuk dürüm, 1 adet', kcal: 520, protein: 32, carbs: 48, fat: 21 },
-      { name: 'Ayran, 1 bardak', kcal: 95, protein: 5, carbs: 7, fat: 5 },
+      { name: 'Chicken wrap, 1 piece', kcal: 520, protein: 32, carbs: 48, fat: 21 },
+      { name: 'Ayran (yogurt drink), 1 glass', kcal: 95, protein: 5, carbs: 7, fat: 5 },
     ],
     { freeSugar: 2, satFat: 7, fiber: 3, salt: 2.6, fruitVegPortions: 0.5 },
   ),
   meal(
     [
-      { name: 'Mercimek çorbası, 1 kase', kcal: 188, protein: 10, carbs: 28, fat: 4 },
-      { name: 'Beyaz ekmek, 2 dilim', kcal: 159, protein: 5, carbs: 31, fat: 1 },
-      { name: 'Çoban salata, 1 porsiyon', kcal: 100, protein: 2, carbs: 8, fat: 7 },
+      { name: 'Lentil soup, 1 bowl', kcal: 188, protein: 10, carbs: 28, fat: 4 },
+      { name: 'White bread, 2 slices', kcal: 159, protein: 5, carbs: 31, fat: 1 },
+      { name: 'Shepherd salad, 1 serving', kcal: 100, protein: 2, carbs: 8, fat: 7 },
     ],
     { freeSugar: 1, satFat: 1, fiber: 8, salt: 1.9, fruitVegPortions: 2 },
   ),
@@ -67,17 +67,17 @@ const LUNCHES: Meal[] = [
 const DINNERS: Meal[] = [
   meal(
     [
-      { name: 'Izgara köfte, 1 porsiyon', kcal: 410, protein: 30, carbs: 8, fat: 28 },
-      { name: 'Pilav, 1 porsiyon', kcal: 280, protein: 5, carbs: 55, fat: 5 },
-      { name: 'Çoban salata, 1 porsiyon', kcal: 100, protein: 2, carbs: 8, fat: 7 },
+      { name: 'Grilled meatballs, 1 serving', kcal: 410, protein: 30, carbs: 8, fat: 28 },
+      { name: 'Rice pilaf, 1 serving', kcal: 280, protein: 5, carbs: 55, fat: 5 },
+      { name: 'Shepherd salad, 1 serving', kcal: 100, protein: 2, carbs: 8, fat: 7 },
     ],
     { freeSugar: 1, satFat: 11, fiber: 4, salt: 2.4, fruitVegPortions: 2 },
   ),
   meal(
     [
-      { name: 'Fırın tavuk, 1 porsiyon', kcal: 330, protein: 38, carbs: 2, fat: 18 },
-      { name: 'Bulgur pilavı, 1 porsiyon', kcal: 220, protein: 6, carbs: 42, fat: 4 },
-      { name: 'Yoğurt, 1 kase', kcal: 120, protein: 7, carbs: 9, fat: 6 },
+      { name: 'Roast chicken, 1 serving', kcal: 330, protein: 38, carbs: 2, fat: 18 },
+      { name: 'Bulgur pilaf, 1 serving', kcal: 220, protein: 6, carbs: 42, fat: 4 },
+      { name: 'Yogurt, 1 bowl', kcal: 120, protein: 7, carbs: 9, fat: 6 },
     ],
     { freeSugar: 0, satFat: 6, fiber: 6, salt: 1.8, fruitVegPortions: 0.5 },
   ),

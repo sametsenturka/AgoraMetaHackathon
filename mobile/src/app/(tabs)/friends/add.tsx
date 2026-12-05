@@ -60,7 +60,7 @@ export default function AddFriendScreen() {
     setError(null);
     try {
       await Clipboard.setStringAsync(link);
-      flash('Kopyalandı');
+      flash('Copied');
     } catch (e) {
       setError(e);
     }
@@ -69,7 +69,7 @@ export default function AddFriendScreen() {
   const share = async () => {
     setError(null);
     try {
-      if ((await shareOrCopy(`Agora'da arkadaş olalım: ${link}`)) === 'copied') flash('Paylaşım açılamadı; davet mesajı kopyalandı');
+      if ((await shareOrCopy(`Let's be friends on Agora: ${link}`)) === 'copied') flash('Could not open sharing; the invite message was copied');
     } catch (e) {
       setError(e);
     }
@@ -81,7 +81,7 @@ export default function AddFriendScreen() {
     try {
       await addFriend(uid, person.id);
       setAdded((ids) => [...ids, person.id]);
-      flash(`${firstName(person.displayName)} eklendi`);
+      flash(`${firstName(person.displayName)} added`);
     } catch (e) {
       setError(e);
     } finally {
@@ -105,23 +105,23 @@ export default function AddFriendScreen() {
     <View style={{ flex: 1 }}>
       <Screen contentStyle={{ paddingTop: S.md }}>
         <BackLink label="Friends" />
-        <H2>Arkadaş ekle</H2>
+        <H2>Add friends</H2>
         <Card>
           <View style={{ gap: 2 }}>
-            <Small>Davet linkin</Small>
+            <Small>Your invite link</Small>
             <Text style={typo.bodySemibold} numberOfLines={1} ellipsizeMode="middle">
               {link}
             </Text>
           </View>
           <Row>
-            <Button label="Kopyala" variant="outline" size="md" onPress={copy} accessibilityLabel="Davet linkini kopyala" style={{ flex: 1 }} />
-            <Button label="Paylaş" size="md" onPress={share} accessibilityLabel="Davet linkini paylaş" style={{ flex: 1 }} />
+            <Button label="Copy" variant="outline" size="md" onPress={copy} accessibilityLabel="Copy invite link" style={{ flex: 1 }} />
+            <Button label="Share" size="md" onPress={share} accessibilityLabel="Share invite link" style={{ flex: 1 }} />
           </Row>
         </Card>
 
         <InputField
-          label="Kullanıcı adıyla bul"
-          placeholder="Adıyla ara"
+          label="Find by name"
+          placeholder="Search by name"
           value={query}
           onChangeText={setQuery}
           autoCapitalize="words"
@@ -132,18 +132,18 @@ export default function AddFriendScreen() {
         {error ? <Notice tone="error">{friendlyError(error)}</Notice> : null}
         {/* Without the friends list every row would offer "Ekle". */}
         {friendIds.error ? <Notice tone="error">{friendlyError(friendIds.error)}</Notice> : null}
-        {q.length === 1 ? <Small>En az 2 harf yaz.</Small> : null}
+        {q.length === 1 ? <Small>Type at least 2 letters.</Small> : null}
         {searching ? <Loading /> : null}
         {searched && found.error ? <Notice tone="error">{friendlyError(found.error)}</Notice> : null}
         {searched && !found.error ? (
           found.people.length > 0 ? (
             <ListCard>{rows(found.people)}</ListCard>
           ) : (
-            <Small>“{q}” ile başlayan bir ad bulunamadı.</Small>
+            <Small>No one found whose name starts with “{q}”.</Small>
           )
         ) : null}
 
-        <Section title="Agora'da tanıyor olabileceklerin">
+        <Section title="People you may know on Agora">
           {board.error ? (
             <Notice tone="error">{friendlyError(board.error)}</Notice>
           ) : board.loading || friendIds.loading ? (
@@ -151,7 +151,7 @@ export default function AddFriendScreen() {
           ) : suggestions.length > 0 ? (
             <ListCard>{rows(suggestions)}</ListCard>
           ) : (
-            <Small>Şimdilik önerecek kimse yok. Davet linkini paylaşarak başlayabilirsin.</Small>
+            <Small>No suggestions for now. Start by sharing your invite link.</Small>
           )}
         </Section>
       </Screen>
@@ -174,14 +174,14 @@ function PersonRow({ person, state, busy, last, onAdd }: { person: Person; state
       }
       subtitle={
         <Text style={[typo.small, { fontVariant: ['tabular-nums'] }]}>
-          {person.healthScore === undefined ? 'Henüz skoru yok' : `Sağlık skoru ${Math.round(person.healthScore)}`}
+          {person.healthScore === undefined ? 'No score yet' : `Health score ${Math.round(person.healthScore)}`}
         </Text>
       }
       right={
         state === 'new' ? (
-          <Button label="Ekle" variant="outline" size="md" loading={busy} onPress={onAdd} accessibilityLabel={`Arkadaş ekle: ${person.displayName}`} />
+          <Button label="Add" variant="outline" size="md" loading={busy} onPress={onAdd} accessibilityLabel={`Add friend: ${person.displayName}`} />
         ) : (
-          <Small>{state === 'me' ? 'Sen' : 'Eklendi'}</Small>
+          <Small>{state === 'me' ? 'You' : 'Added'}</Small>
         )
       }
     />

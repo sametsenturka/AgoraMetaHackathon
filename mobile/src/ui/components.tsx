@@ -177,7 +177,7 @@ export function BackLink({ label, onPress }: { label: string; onPress?: () => vo
     <Pressable
       onPress={onPress ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))}
       accessibilityRole="button"
-      accessibilityLabel={`Geri dön: ${label}`}
+      accessibilityLabel={`Back to ${label}`}
       hitSlop={8}
       style={({ pressed }) => [styles.back, pressed && { opacity: 0.6 }]}>
       <Text style={[typo.body, { color: C.mute }]}>‹ {label}</Text>
@@ -490,7 +490,7 @@ export function Stepper({
         onPress={onDec}
         disabled={decDisabled}
         accessibilityRole="button"
-        accessibilityLabel={name ? `${name} azalt` : 'Azalt'}
+        accessibilityLabel={name ? `Decrease ${name}` : 'Decrease'}
         style={({ pressed }) => [styles.stepBtn, (pressed || decDisabled) && { opacity: 0.4 }]}>
         <Glyph name="minus" size={18} />
       </Pressable>
@@ -501,7 +501,7 @@ export function Stepper({
         onPress={onInc}
         disabled={incDisabled}
         accessibilityRole="button"
-        accessibilityLabel={name ? `${name} artır` : 'Artır'}
+        accessibilityLabel={name ? `Increase ${name}` : 'Increase'}
         style={({ pressed }) => [styles.stepBtn, (pressed || incDisabled) && { opacity: 0.4 }]}>
         <Glyph name="plus" size={18} />
       </Pressable>
@@ -665,7 +665,7 @@ export function DeltaChip({ value, digits = 0, suffix = '' }: { value: number; d
   const r = Number(value.toFixed(digits));
   const text = (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(digits).replace('.', ',') + suffix;
   return (
-    <View style={[styles.delta, r > 0 && { backgroundColor: C.yellow }]} accessibilityLabel={r > 0 ? `${text} yukarı` : r < 0 ? `${text} aşağı` : 'değişmedi'}>
+    <View style={[styles.delta, r > 0 && { backgroundColor: C.yellow }]} accessibilityLabel={r > 0 ? `up ${text}` : r < 0 ? `down ${text}` : 'unchanged'}>
       <Text style={[styles.deltaText, r <= 0 && { color: C.slate }]}>{text}</Text>
     </View>
   );

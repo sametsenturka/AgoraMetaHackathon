@@ -9,14 +9,14 @@ export const MealModelSchema = z.object({
   items: z
     .array(
       z.object({
-        foodId: z.string().nullable().describe("Listedeki id; listede karşılığı yoksa null"),
-        name: z.string().describe("Kısa Türkçe ad"),
-        unit: z.string().describe("Bu yiyeceğin listedeki birimlerinden biri ya da gram"),
-        amount: z.number().describe("Birim sayısı (ör. 0.5, 1, 2) ya da gram"),
-        confidence: z.enum(CONFIDENCE).describe("Tanıma ve porsiyon tahmininden ne kadar eminsin"),
+        foodId: z.string().nullable().describe("An id from the list; null when the list has no match"),
+        name: z.string().describe("Short English name"),
+        unit: z.string().describe("One of this food's units from the list, or gram"),
+        amount: z.number().describe("Number of units (e.g. 0.5, 1, 2) or grams"),
+        confidence: z.enum(CONFIDENCE).describe("How sure you are about the food and the portion"),
       }),
     )
-    .describe("Fotoğrafta görülen her yiyecek ve içecek; hiç yoksa boş liste"),
+    .describe("Every food and drink seen in the photo; an empty list if none"),
 });
 export type MealModelOutput = z.infer<typeof MealModelSchema>;
 
@@ -59,10 +59,14 @@ const ascii = (s: string) =>
     .replace(/ç/g, "c")
     .replace(/\s+/g, "_");
 
-/** Unit ids and their Turkish labels, plus the usual ways a model writes grams. */
+/** Unit ids (Turkish words) and their English labels and plurals, plus the usual ways a model writes grams. */
 const UNIT_ALIASES = new Map<string, UnitId>([
   ...(Object.keys(UNITS) as UnitId[]).map((id) => [id, id] as const),
   ...(Object.entries(UNITS) as [UnitId, string][]).map(([id, label]) => [ascii(label), id] as const),
+  ...(Object.entries(UNITS) as [UnitId, string][]).map(([id, label]) => [ascii(label) + "s", id] as const),
+  ["glasses", "bardak"],
+  ["tablespoon", "yemek_kasigi"],
+  ["teaspoon", "tatli_kasigi"],
   ["gr", "gram"],
   ["ml", "gram"],
 ]);
@@ -90,8 +94,10 @@ export function nutritionFor(food: Food, unit: UnitId, amount: number): { grams:
   return out;
 }
 
+const plural = (word: string, amount: number) =>
+  amount === 1 || word === "tbsp" || word === "tsp" ? word : word.endsWith("s") ? `${word}es` : `${word}s`;
 const formatAmount = (amount: number, unit: UnitId) =>
-  unit === "gram" ? `${amount} g` : `${String(amount).replace(".", ",")} ${UNITS[unit]}`;
+  unit === "gram" ? `${amount} g` : `${amount} ${plural(UNITS[unit], amount)}`;
 
 /** Turns the model's picks into an estimate with values from the table. `source` only words the empty-meal note. */
 export function buildMealEstimate(raw: MealModelOutput, model: string, source: "photo" | "text" = "photo"): MealEstimate {
@@ -133,9 +139,9 @@ export function buildMealEstimate(raw: MealModelOutput, model: string, source: "
 
   const notes: string[] = [];
   if (items.length === 0 && unknown.length === 0)
-    notes.push(source === "photo" ? "Fotoğrafta yiyecek ya da içecek bulunamadı." : "Yazdığında yiyecek ya da içecek bulunamadı.");
-  if (unknown.length > 0) notes.push(`Listede bulunamadı: ${unknown.join(", ")}. Bunları elle ekleyebilirsin.`);
-  if (adjusted) notes.push("Bazı porsiyonlar varsayılan ölçüye çevrildi; onaylamadan önce kontrol et.");
+    notes.push(source === "photo" ? "No food or drink found in the photo." : "No food or drink found in what you wrote.");
+  if (unknown.length > 0) notes.push(`Not in the list: ${unknown.join(", ")}. You can add them by hand.`);
+  if (adjusted) notes.push("Some portions were changed to the default measure; check them before confirming.");
 
   const lowest = items.reduce<Confidence>((low, i) => (RANK[i.confidence] < RANK[low] ? i.confidence : low), "high");
   const confidence: Confidence = items.length === 0 || unknown.length > 0 ? "low" : lowest;

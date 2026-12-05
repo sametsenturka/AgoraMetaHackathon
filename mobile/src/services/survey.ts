@@ -42,13 +42,13 @@ export interface FollowUp {
 }
 
 export const FOLLOW_UPS: readonly FollowUp[] = [
-  { key: 'tobacco', question: 'Sigara içiyor musun?', options: ['Hiç içmedim', 'Bıraktım', 'Günde 1–5', 'Günde 6–10', 'Günde 10’dan fazla'] },
-  { key: 'activity', question: 'Normal bir haftada ne kadar hareketlisin?', options: ['Neredeyse hiç', 'Biraz', 'Orta', 'Sık', 'Her gün'] },
-  { key: 'sleep', question: 'Genelde nasıl uyuyorsun?', options: ['Çok kötü', 'Kötü', 'İdare eder', 'İyi', 'Çok iyi'] },
-  { key: 'diet', question: 'Beslenmen ne kadar dengeli?', options: ['Hiç değil', 'Nadiren', 'Bazen', 'Çoğunlukla', 'Her zaman'] },
-  { key: 'alcohol', question: 'Ne kadar alkol alıyorsun?', options: ['Her gün', 'Haftada çok', 'Haftada az', 'Nadiren', 'Hiç'] },
-  { key: 'stress', question: 'Gün içinde ne kadar stresli hissediyorsun?', options: ['Hep', 'Sık', 'Bazen', 'Nadiren', 'Hiç'] },
-  { key: 'sugaryDrinks', question: 'Şekerli içecekleri ne sıklıkla içiyorsun?', options: ['Her gün', 'Çoğu gün', 'Haftada', 'Nadiren', 'Hiç'] },
+  { key: 'tobacco', question: 'Do you smoke?', options: ['Never', 'I quit', '1–5 a day', '6–10 a day', 'More than 10 a day'] },
+  { key: 'activity', question: 'How active are you in a normal week?', options: ['Hardly at all', 'A little', 'Moderately', 'Often', 'Every day'] },
+  { key: 'sleep', question: 'How do you usually sleep?', options: ['Very badly', 'Badly', 'OK', 'Well', 'Very well'] },
+  { key: 'diet', question: 'How balanced is your diet?', options: ['Not at all', 'Rarely', 'Sometimes', 'Mostly', 'Always'] },
+  { key: 'alcohol', question: 'How much alcohol do you drink?', options: ['Every day', 'A lot each week', 'A little each week', 'Rarely', 'Never'] },
+  { key: 'stress', question: 'How stressed do you feel during the day?', options: ['Always', 'Often', 'Sometimes', 'Rarely', 'Never'] },
+  { key: 'sugaryDrinks', question: 'How often do you have sugary drinks?', options: ['Every day', 'Most days', 'Weekly', 'Rarely', 'Never'] },
 ];
 
 /** Questions still open. Accounts that answered the whole survey at once have none. */

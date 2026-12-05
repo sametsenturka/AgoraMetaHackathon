@@ -47,10 +47,10 @@ export function WeekChart({ days, today }: { days: readonly Day[]; today: string
 function describe(days: readonly Day[], today: string): string {
   const done = days
     .filter((d) => d.minutes > 0)
-    .map((d) => `${WEEKDAYS[fromIso(d.date).getDay()]} ${d.kinds.join(' ve ').toLocaleLowerCase('tr')} ${d.minutes} dakika`);
-  if (done.length === 0) return 'Bu hafta henüz antrenman yok.';
+    .map((d) => `${WEEKDAYS[fromIso(d.date).getDay()]} ${d.kinds.join(' and ').toLocaleLowerCase('en')} ${d.minutes} minutes`);
+  if (done.length === 0) return 'No workouts this week yet.';
   const todayDone = days.some((d) => d.date === today && d.minutes > 0);
-  return `${done.join(', ')}.${todayDone ? '' : ' Bugün henüz antrenman yok.'}`;
+  return `${done.join(', ')}.${todayDone ? '' : ' No workout today yet.'}`;
 }
 
 const styles = StyleSheet.create({

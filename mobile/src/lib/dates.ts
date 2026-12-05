@@ -1,10 +1,10 @@
 /** Calendar helpers. Dates are local yyyy-mm-dd strings, as the Firestore documents use. */
 
-export const MONTHS_LONG = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-export const MONTHS_SHORT = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+export const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** Index = Date.getDay() (0 = Sunday). */
-export const WEEKDAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-export const WEEKDAYS_SHORT = ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'];
+export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const WEEKDAYS_SHORT = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -31,20 +31,20 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((fromIso(b).getTime() - fromIso(a).getTime()) / 86_400_000);
 }
 
-/** "5 Aralık Cumartesi". */
+/** "Saturday, December 5". */
 export function longDate(d: Date = new Date()): string {
-  return `${d.getDate()} ${MONTHS_LONG[d.getMonth()]} ${WEEKDAYS[d.getDay()]}`;
+  return `${WEEKDAYS[d.getDay()]}, ${MONTHS_LONG[d.getMonth()]} ${d.getDate()}`;
 }
 
-/** "28 Kasım 2026". */
+/** "November 28, 2026". */
 export function fullDate(d: Date): string {
-  return `${d.getDate()} ${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}`;
+  return `${MONTHS_LONG[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
-/** yyyy-mm-dd → "5 Ara". */
+/** yyyy-mm-dd → "Dec 5". */
 export function dayMonth(iso: string): string {
   const d = fromIso(iso);
-  return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
+  return `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
 }
 
 /** "08:40". */
@@ -64,12 +64,12 @@ export function weekDates(d: Date = new Date()): string[] {
   });
 }
 
-/** "30 Kasım – 6 Aralık" for a week from weekDates(). */
+/** "November 30 – December 6" for a week from weekDates(). */
 export function weekRange(dates: readonly string[]): string {
   const a = fromIso(dates[0]);
   const b = fromIso(dates[dates.length - 1]);
-  const left = a.getMonth() === b.getMonth() ? `${a.getDate()}` : `${a.getDate()} ${MONTHS_LONG[a.getMonth()]}`;
-  return `${left} – ${b.getDate()} ${MONTHS_LONG[b.getMonth()]}`;
+  const right = a.getMonth() === b.getMonth() ? `${b.getDate()}` : `${MONTHS_LONG[b.getMonth()]} ${b.getDate()}`;
+  return `${MONTHS_LONG[a.getMonth()]} ${a.getDate()} – ${right}`;
 }
 
 /** Days in a row ending today, or ending yesterday while today is still open. */

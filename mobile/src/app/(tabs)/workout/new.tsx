@@ -21,9 +21,9 @@ const TYPES = WORKOUT_TYPES.map((t) => ({ value: t.id, label: t.label }));
 const LEVELS = INTENSITIES.map((i) => ({ value: i.id, label: i.label }));
 /** Days back from today. */
 const DAYS = [
-  { value: 0, label: 'Bugün' },
-  { value: 1, label: 'Dün' },
-  { value: 2, label: '2 gün önce' },
+  { value: 0, label: 'Today' },
+  { value: 1, label: 'Yesterday' },
+  { value: 2, label: '2 days ago' },
 ];
 /** Used for the kcal estimate when the health survey has no body weight. */
 const DEFAULT_WEIGHT_KG = 70;
@@ -65,13 +65,13 @@ export default function AddWorkoutScreen() {
   const problem = minutesProblem(text, tried);
   const weight = bodyWeight(health.setup);
   const kcal = minutes === null || health.loading ? null : workoutKcal(type, minutes, intensity, weight ?? DEFAULT_WEIGHT_KG);
-  const kcalLine = kcal === null ? 'Yaklaşık – kcal' : `Yaklaşık ${n0(kcal)} kcal${weight === null ? ` (${DEFAULT_WEIGHT_KG} kg varsayıldı)` : ''}`;
+  const kcalLine = kcal === null ? 'About – kcal' : `About ${n0(kcal)} kcal${weight === null ? ` (assuming ${DEFAULT_WEIGHT_KG} kg)` : ''}`;
   const scoreLine =
     ago > 0
-      ? 'Geçmiş günler kapandığı için skoru değiştirmez.'
+      ? 'Past days are closed, so this does not change your score.'
       : todayClosed
-        ? 'Bugün kapandığı için skoru değiştirmez.'
-        : 'Bugünü kapatınca hareket puanına eklenir.';
+        ? 'Today is closed, so this does not change your score.'
+        : 'It is added to your activity points when you close today.';
 
   // This screen's own stack, not router.back(): after the badge flash another tab may be in front.
   const leave = () => (navigation.canGoBack() ? navigation.goBack() : router.replace('/workout'));
@@ -93,10 +93,10 @@ export default function AddWorkoutScreen() {
     let message: string | null = null;
     try {
       const badges = await recordActivity(uid, { type: 'workout_logged', meta: { minutes } }, badgesBefore);
-      if (badges.length > 0) message = `Yeni rozet: ${badges.join(', ')}`;
+      if (badges.length > 0) message = `New badge: ${badges.join(', ')}`;
     } catch {
       // The workout is saved: staying here to retry would save it twice.
-      message = 'Antrenman kaydedildi, puan eklenemedi.';
+      message = 'Workout saved, but points could not be added.';
     }
     // Already left with ‹ Workout or the back gesture: going back again would leave the Workout tab.
     if (!mounted.current) return;
@@ -116,17 +116,17 @@ export default function AddWorkoutScreen() {
           {/* Floats just above the button: inside the scroll view it could sit below the fold or under the keyboard. */}
           <View style={styles.flashAnchor}>{flashNode}</View>
           {error ? <Notice tone="error">{error}</Notice> : null}
-          <Button label="Kaydet" onPress={save} loading={busy} />
+          <Button label="Save" onPress={save} loading={busy} />
         </View>
       }>
       <BackLink label="Workout" />
-      <H2>Antrenman ekle</H2>
+      <H2>Add workout</H2>
 
-      <FormGroup label="Tür">
+      <FormGroup label="Type">
         <Segmented options={TYPES} value={type} onChange={setType} />
       </FormGroup>
 
-      <FormGroup label="Süre">
+      <FormGroup label="Duration">
         <View style={styles.minutes}>
           <View style={styles.grow}>
             <Field
@@ -136,12 +136,12 @@ export default function AddWorkoutScreen() {
               returnKeyType="done"
               maxLength={3}
               placeholder="30"
-              accessibilityLabel="Süre, dakika"
+              accessibilityLabel="Duration, minutes"
               style={styles.input}
             />
           </View>
           <Text style={styles.unit} accessibilityElementsHidden importantForAccessibility="no">
-            dk
+            min
           </Text>
         </View>
         {problem ? (
@@ -151,17 +151,17 @@ export default function AddWorkoutScreen() {
         ) : null}
       </FormGroup>
 
-      <FormGroup label="Gün">
+      <FormGroup label="Day">
         <Segmented options={DAYS} value={ago} onChange={setAgo} />
       </FormGroup>
 
-      <FormGroup label="Yoğunluk">
+      <FormGroup label="Intensity">
         <SegmentBar variant="buttons" options={LEVELS} value={intensity} onChange={setIntensity} />
       </FormGroup>
 
       <Card style={styles.effect}>
         <Row style={styles.effectHead}>
-          <Text style={typo.body}>Kazanacağın puan</Text>
+          <Text style={typo.body}>Points you'll earn</Text>
           <PointsChip small label={`+${POINTS.workout_logged}`} />
         </Row>
         <Text style={typo.small}>{kcalLine}</Text>

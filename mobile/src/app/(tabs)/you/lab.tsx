@@ -21,12 +21,12 @@ export default function LabScreen() {
   if (!result) {
     return (
       <Screen gap={S.md} contentStyle={{ paddingTop: S.md }}>
-        <BackLink label="Bugün" />
-        <H2>Tahlil sonucun</H2>
+        <BackLink label="Today" />
+        <H2>Your test results</H2>
         <EmptyState
-          title="Henüz tahlil yok"
-          body={`Kan tahlilinin PDF'ini yükle. Tahlil okuma henüz bağlı değil: şimdilik örnek bir sonuç görürsün. Bağlandığında bir tahlil ${LAB_POINTS.max} puana kadar kazandıracak.`}
-          action={<Button label="PDF yükle" variant="outline" size="md" icon="file" onPress={lab.upload} loading={lab.busy} accessibilityLabel="Kan tahlili PDF'ini yükle" />}
+          title="No tests yet"
+          body={`Upload your blood test PDF. Test reading is not connected yet, so for now you'll see a sample result. Once connected, a test will earn up to ${LAB_POINTS.max} points.`}
+          action={<Button label="Upload PDF" variant="outline" size="md" icon="file" onPress={lab.upload} loading={lab.busy} accessibilityLabel="Upload blood test PDF" />}
         />
         {lab.error ? <Notice tone="error">{lab.error}</Notice> : null}
       </Screen>
@@ -34,17 +34,17 @@ export default function LabScreen() {
   }
 
   const { points } = result;
-  const meta = [fullDate(fromIso(result.date)), result.fasting ? 'aç karnına' : null, `${result.validDays} gün geçerli`].filter(Boolean).join(' · ');
+  const meta = [fullDate(fromIso(result.date)), result.fasting ? 'fasting' : null, `valid ${result.validDays} days`].filter(Boolean).join(' · ');
 
   return (
     <Screen gap={S.md} contentStyle={{ paddingTop: S.md, flexGrow: 1 }}>
-      <BackLink label="Bugün" />
+      <BackLink label="Today" />
       {result.sample ? (
-        <Notice>{`Örnek sonuç. Tahlil okuma henüz bağlı değil: ${result.fileName ?? 'dosyan'} okunmadı ve skorun değişmedi.`}</Notice>
+        <Notice>{`Sample result. Test reading is not connected yet: ${result.fileName ?? 'your file'} was not read and your score did not change.`}</Notice>
       ) : null}
 
       <View style={styles.block}>
-        <H2>Tahlil sonucun</H2>
+        <H2>Your test results</H2>
         <Text style={typo.small}>{meta}</Text>
       </View>
 
@@ -52,12 +52,12 @@ export default function LabScreen() {
         <View style={styles.totalRow}>
           <Text style={styles.total}>+{points.total}</Text>
           <Text style={[typo.body, { color: C.mute }]}>
-            / {points.max} puan{result.sample ? ' kazandırırdı' : ''}
+            / {points.max} points{result.sample ? ' it would earn' : ''}
           </Text>
         </View>
         <Text style={[typo.small, styles.tabular]}>
-          Yükleme {points.upload} · Değerler {points.values} · İyileşme {points.improvement}
-          {result.firstTest ? ' (ilk tahlil)' : ''}
+          Upload {points.upload} · Values {points.values} · Improvement {points.improvement}
+          {result.firstTest ? ' (first test)' : ''}
         </Text>
       </View>
 
@@ -89,10 +89,10 @@ export default function LabScreen() {
           {result.tip.body}
         </Notice>
       ) : null}
-      <Small>Tıbbi tavsiye değildir. Sonuçlarını doktorunla konuş.</Small>
+      <Small>Not medical advice. Talk to your doctor about your results.</Small>
 
       <View style={styles.grow} />
-      <Button label="Bugün'e dön" onPress={() => (router.canGoBack() ? router.back() : router.replace('/you'))} />
+      <Button label="Back to Today" onPress={() => (router.canGoBack() ? router.back() : router.replace('/you'))} />
     </Screen>
   );
 }

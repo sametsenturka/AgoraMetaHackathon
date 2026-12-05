@@ -27,11 +27,11 @@ export function HeaderLink({ label, onPress, accessibilityLabel }: { label: stri
 export function CheerButton({ onPress, variant = 'primary' }: { onPress: () => void; variant?: 'primary' | 'outline' }) {
   return (
     <Button
-      label="Tebrik et"
+      label="Congratulate"
       variant={variant}
       size={variant === 'primary' ? 'lg' : 'md'}
       onPress={onPress}
-      accessibilityHint="Paylaşım menüsünü bir tebrik mesajıyla açar. Uygulamada mesajlaşma yok; mesajı oradan gönderirsin."
+      accessibilityHint="Opens the share menu with a congrats message. The app has no messaging; you send it from there."
     />
   );
 }
@@ -96,7 +96,7 @@ export function InputField({ label, style, ...props }: TextInputProps & { label:
 }
 
 export function Loading() {
-  return <ActivityIndicator color={C.ink} style={{ paddingVertical: S.lg }} accessibilityLabel="Yükleniyor" />;
+  return <ActivityIndicator color={C.ink} style={{ paddingVertical: S.lg }} accessibilityLabel="Loading" />;
 }
 
 const styles = StyleSheet.create({

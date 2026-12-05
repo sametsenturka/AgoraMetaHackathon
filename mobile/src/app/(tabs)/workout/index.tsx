@@ -35,7 +35,7 @@ export default function WorkoutScreen() {
     setDeleteError(null);
     try {
       await deleteWorkout(uid, workout.id);
-      flash('Antrenman silindi.');
+      flash('Workout deleted.');
     } catch (e) {
       setDeleteError(friendlyError(e));
     }
@@ -45,7 +45,7 @@ export default function WorkoutScreen() {
     <Screen gap={24} contentStyle={styles.content} overlay={flashNode}>
       <Row style={styles.header}>
         <Text style={typo.bodySemibold} accessibilityRole="header">
-          Antrenman
+          Workout
         </Text>
         <Text style={typo.small}>{weekRange(week)}</Text>
       </Row>
@@ -53,43 +53,43 @@ export default function WorkoutScreen() {
       {workouts.error ? (
         <>
           <Notice tone="error">{friendlyError(workouts.error)}</Notice>
-          <Button label="Antrenman ekle" onPress={add} style={styles.add} />
+          <Button label="Add workout" onPress={add} style={styles.add} />
         </>
       ) : workouts.loading ? (
-        <ActivityIndicator color={C.ink} style={styles.loading} accessibilityLabel="Yükleniyor" />
+        <ActivityIndicator color={C.ink} style={styles.loading} accessibilityLabel="Loading" />
       ) : (
         <>
           <View style={styles.summary}>
-            <View style={styles.countRow} accessible accessibilityLabel={`Bu hafta ${thisWeek.length} antrenman, haftalık hedef ${WEEKLY_GOAL}`}>
+            <View style={styles.countRow} accessible accessibilityLabel={`${thisWeek.length} workouts this week, weekly goal ${WEEKLY_GOAL}`}>
               <Text style={styles.count}>{thisWeek.length}</Text>
-              <Text style={[typo.body, { color: C.mute }]}>/ {WEEKLY_GOAL} antrenman bu hafta</Text>
+              <Text style={[typo.body, { color: C.mute }]}>/ {WEEKLY_GOAL} workouts this week</Text>
             </View>
             {thisWeek.length > 0 ? (
-              <PointsChip label={`Bu hafta ${thisWeek.length * POINTS.workout_logged} puan kazandırdı`} style={styles.start} />
+              <PointsChip label={`Added ${thisWeek.length * POINTS.workout_logged} points this week`} style={styles.start} />
             ) : (
-              <PointsChip quiet label={`Her antrenman ${POINTS.workout_logged} puan kazandırır`} style={styles.start} />
+              <PointsChip quiet label={`Each workout earns ${POINTS.workout_logged} points`} style={styles.start} />
             )}
           </View>
 
           <Card>
             <Text style={typo.section} accessibilityRole="header">
-              Günlük süre, dakika
+              Daily time, minutes
             </Text>
             <WeekChart days={minutesByDay(thisWeek, week)} today={today} />
           </Card>
 
-          {recent.length > 0 ? <Button label="Antrenman ekle" onPress={add} style={styles.add} /> : null}
+          {recent.length > 0 ? <Button label="Add workout" onPress={add} style={styles.add} /> : null}
 
-          <Section title="Son antrenmanlar">
+          <Section title="Recent workouts">
             {deleteError ? <Notice tone="error">{deleteError}</Notice> : null}
             {recent.length > 0 ? (
               <RecentWorkouts items={recent} today={today} onDelete={remove} />
             ) : (
               <ListCard>
                 <EmptyState
-                  title="Son 90 günde antrenman yok"
-                  body="Koşu, yürüyüş, fitness ya da başka bir antrenmanı süresiyle ekle."
-                  action={<Button label="Antrenman ekle" onPress={add} style={styles.emptyAdd} />}
+                  title="No workouts in the last 90 days"
+                  body="Add a run, walk, gym session or any other workout with its duration."
+                  action={<Button label="Add workout" onPress={add} style={styles.emptyAdd} />}
                 />
               </ListCard>
             )}

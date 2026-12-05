@@ -28,7 +28,7 @@ export async function pickImage(source: 'camera' | 'library'): Promise<PickedIma
   const permission =
     source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permission.granted) {
-    throw new Error(source === 'camera' ? 'Kamera izni kapalı. Telefon ayarlarından aç.' : 'Fotoğraf izni kapalı. Telefon ayarlarından aç.');
+    throw new Error(source === 'camera' ? 'Camera access is off. Turn it on in your phone settings.' : 'Photo access is off. Turn it on in your phone settings.');
   }
   const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
   const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
@@ -54,5 +54,5 @@ export async function compress(uri: string): Promise<PickedImage> {
       return { uri: `data:image/jpeg;base64,${base64}`, base64, bytes, thumb: `data:image/jpeg;base64,${thumb}` };
     }
   }
-  throw new Error('Fotoğraf küçültüldükten sonra bile çok büyük. Başka bir fotoğraf dene.');
+  throw new Error('The photo is still too large after resizing. Try another photo.');
 }

@@ -39,9 +39,9 @@ export interface Group {
 export const GROUPS: readonly Group[] = [
   {
     id: 'urun-ekibi',
-    name: 'Ürün ekibi',
-    org: 'Kuzey Yazılım',
-    initials: 'ÜE',
+    name: 'Product team',
+    org: 'Kuzey Tech',
+    initials: 'PT',
     code: 'KUZEY-4821',
     size: 6,
     members: [
@@ -52,13 +52,13 @@ export const GROUPS: readonly Group[] = [
       { name: 'Ayşe', score: 728, delta: 5 },
     ],
     lastWeekAverage: 726,
-    goal: { title: 'Herkes 5 gün kayıt girsin', done: 24, total: 30, daysLeft: 3 },
+    goal: { title: 'Everyone logs 5 days', done: 24, total: 30, daysLeft: 3 },
   },
   {
     id: 'kuzey-yazilim',
-    name: 'Kuzey Yazılım',
-    org: 'Kuzey Yazılım',
-    initials: 'KY',
+    name: 'Kuzey Tech',
+    org: 'Kuzey Tech',
+    initials: 'KT',
     code: 'KUZEY-0182',
     size: 182,
     members: [
@@ -70,13 +70,13 @@ export const GROUPS: readonly Group[] = [
     ],
     spread: { mean: 721, sd: 48 },
     lastWeekAverage: 717,
-    goal: { title: 'Şirket olarak 1.000 antrenman', done: 642, total: 1000, daysLeft: 3 },
+    goal: { title: '1,000 workouts as a company', done: 642, total: 1000, daysLeft: 3 },
   },
   {
     id: 'kosu-kulubu',
-    name: 'Koşu kulübü',
-    org: 'Kuzey Yazılım',
-    initials: 'KK',
+    name: 'Running club',
+    org: 'Kuzey Tech',
+    initials: 'RC',
     code: 'KOSU-2323',
     size: 23,
     members: [
@@ -88,7 +88,7 @@ export const GROUPS: readonly Group[] = [
     ],
     spread: { mean: 694, sd: 40 },
     lastWeekAverage: 690,
-    goal: { title: 'Haftada 3 koşu', done: 51, total: 69, daysLeft: 3 },
+    goal: { title: '3 runs a week', done: 51, total: 69, daysLeft: 3 },
   },
 ];
 

@@ -6,8 +6,8 @@ import { Composer } from '@/features/chat/Composer';
 import { H1, Screen } from '@/ui/components';
 import { C, typo } from '@/ui/theme';
 
-const ASK_WHY = 'Skorum bu hafta neden düştü?';
-const ASK_NEXT = 'Bugün ne yapsam en çok işe yarar?';
+const ASK_WHY = 'Why did my score drop this week?';
+const ASK_NEXT = 'What would help most today?';
 
 /** Home: one question and four ways in. Everything opens the chat, except the meal photo. */
 export default function HomeScreen() {
@@ -26,13 +26,13 @@ export default function HomeScreen() {
   const rows = [
     { label: ASK_WHY, onPress: () => ask(ASK_WHY) },
     { label: ASK_NEXT, onPress: () => ask(ASK_NEXT) },
-    { label: 'Ne yediğimi, içtiğimi yazayım', onPress: () => router.push({ pathname: '/chat', params: { intent: 'log' } }) },
-    { label: 'Öğün fotoğrafı çekeyim', onPress: () => router.push('/camera') },
+    { label: 'Log what I ate and drank', onPress: () => router.push({ pathname: '/chat', params: { intent: 'log' } }) },
+    { label: 'Snap a photo of my meal', onPress: () => router.push('/camera') },
   ];
 
   return (
-    <Screen gap={24} contentStyle={styles.content} footer={<Composer value={text} onChangeText={setText} onSend={send} placeholder="Bir şey sor" />}>
-      <H1>Bugün ne konuşalım?</H1>
+    <Screen gap={24} contentStyle={styles.content} footer={<Composer value={text} onChangeText={setText} onSend={send} placeholder="Ask something" />}>
+      <H1>What shall we talk about today?</H1>
       <View style={styles.list}>
         {rows.map((row) => (
           <Pressable

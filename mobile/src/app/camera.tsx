@@ -74,11 +74,11 @@ export default function CameraScreen() {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <StatusBar style="light" />
       <View style={styles.top}>
-        <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Vazgeç" style={({ pressed }) => [styles.cancel, pressed && { opacity: 0.6 }]}>
-          <Text style={styles.cancelText}>‹ Vazgeç</Text>
+        <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Cancel" style={({ pressed }) => [styles.cancel, pressed && { opacity: 0.6 }]}>
+          <Text style={styles.cancelText}>‹ Cancel</Text>
         </Pressable>
         <Text style={styles.title} accessibilityRole="header">
-          Öğün fotoğrafı
+          Meal photo
         </Text>
         <View style={{ width: 76 }} />
       </View>
@@ -91,14 +91,14 @@ export default function CameraScreen() {
               style={StyleSheet.absoluteFill}
               facing="back"
               onCameraReady={() => setReady(true)}
-              onMountError={() => setError('Kamera açılamadı. Galeriden bir fotoğraf seçebilirsin.')}
+              onMountError={() => setError('Could not open the camera. You can pick a photo from the gallery.')}
             />
-            <View style={styles.frame} pointerEvents="none" accessible accessibilityRole="image" accessibilityLabel="Kamera görüntüsü. Tabağın tamamı kadraja girsin.">
+            <View style={styles.frame} pointerEvents="none" accessible accessibilityRole="image" accessibilityLabel="Camera view. Fit the whole plate in the frame.">
               <View style={[styles.corner, styles.topLeft]} />
               <View style={[styles.corner, styles.topRight]} />
               <View style={[styles.corner, styles.bottomLeft]} />
               <View style={[styles.corner, styles.bottomRight]} />
-              <Text style={styles.hint}>Tabağın tamamı kadraja girsin</Text>
+              <Text style={styles.hint}>Fit the whole plate in the frame</Text>
             </View>
           </>
         ) : permission ? (
@@ -106,17 +106,17 @@ export default function CameraScreen() {
             <Glyph name="camera" size={32} color={C.line} />
             <Text style={styles.askText}>
               {permission.canAskAgain
-                ? 'Tabağının fotoğrafını çekmek için kamera izni gerekiyor. İstersen galeriden de seçebilirsin.'
-                : 'Kamera izni kapalı. Telefonun ayarlarından açabilir ya da galeriden seçebilirsin.'}
+                ? 'Camera access is needed to photograph your plate. You can also pick from the gallery.'
+                : 'Camera access is off. Turn it on in your phone settings or pick from the gallery.'}
             </Text>
             {permission.canAskAgain ? (
-              <Button label="Kameraya izin ver" variant="outline" onPress={ask} />
+              <Button label="Allow camera" variant="outline" onPress={ask} />
             ) : (
-              <Button label="Ayarları aç" variant="outline" onPress={openSettings} />
+              <Button label="Open settings" variant="outline" onPress={openSettings} />
             )}
           </View>
         ) : (
-          <ActivityIndicator color={C.white} accessibilityLabel="Kamera hazırlanıyor" />
+          <ActivityIndicator color={C.white} accessibilityLabel="Starting camera" />
         )}
       </View>
 
@@ -132,18 +132,18 @@ export default function CameraScreen() {
             onPress={() => take(() => pickImage('library'))}
             disabled={busy}
             accessibilityRole="button"
-            accessibilityLabel="Galeriden seç"
+            accessibilityLabel="Choose from gallery"
             accessibilityState={{ disabled: busy }}
             style={({ pressed }) => [styles.gallery, (pressed || busy) && { opacity: 0.6 }]}>
             <Glyph name="image" size={22} color={C.white} />
-            <Text style={styles.galleryText}>Galeri</Text>
+            <Text style={styles.galleryText}>Gallery</Text>
           </Pressable>
         </View>
         <Pressable
           onPress={shoot}
           disabled={!granted || !ready || busy}
           accessibilityRole="button"
-          accessibilityLabel="Fotoğraf çek"
+          accessibilityLabel="Take photo"
           accessibilityState={{ disabled: !granted || !ready || busy, busy }}
           style={({ pressed }) => [styles.shutter, (!granted || !ready) && !busy && { opacity: 0.4 }, pressed && { opacity: 0.7 }]}>
           <View style={styles.shutterInner}>{busy ? <ActivityIndicator color={C.ink} /> : null}</View>
@@ -151,7 +151,7 @@ export default function CameraScreen() {
         <View style={styles.side} />
       </View>
       {/* The design's "yalnızca kalori tahmini için" left out that the photo is also kept with the meal (the Yemek thumbnail). */}
-      <Text style={[styles.privacy, { paddingBottom: Math.max(28, insets.bottom + S.md) }]}>Fotoğraf yalnızca kalori tahmini ve öğün kaydın için kullanılır.</Text>
+      <Text style={[styles.privacy, { paddingBottom: Math.max(28, insets.bottom + S.md) }]}>The photo is only used to estimate calories and log your meal.</Text>
     </SafeAreaView>
   );
 }

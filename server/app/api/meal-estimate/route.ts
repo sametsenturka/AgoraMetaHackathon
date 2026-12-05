@@ -20,15 +20,15 @@ export const POST = route(
   async ({ req }) => {
     const { image } = await parseBody(req, Body, 700_000);
     const base64 = image.replace(/^data:image\/jpeg;base64,/, "").replace(/\s+/g, "");
-    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) throw new ApiError(400, "BAD_IMAGE", "Fotoğraf base64 biçiminde değil.");
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) throw new ApiError(400, "BAD_IMAGE", "The photo is not base64.");
     const bytes = Buffer.from(base64, "base64");
-    if (!isJpeg(bytes)) throw new ApiError(400, "BAD_IMAGE", "Sadece JPEG fotoğraf kabul ediliyor.");
+    if (!isJpeg(bytes)) throw new ApiError(400, "BAD_IMAGE", "Only JPEG photos are accepted.");
 
     let clean: Uint8Array;
     try {
       clean = stripJpegMetadata(bytes);
     } catch {
-      throw new ApiError(400, "BAD_IMAGE", "Fotoğraf okunamadı.");
+      throw new ApiError(400, "BAD_IMAGE", "Could not read the photo.");
     }
 
     const { data, model } = await completeStructured({
@@ -41,7 +41,7 @@ export const POST = route(
         {
           role: "user",
           content: [
-            { type: "text", text: "Fotoğraftaki yiyecek ve içecekleri listeden seç ve porsiyonlarını tahmin et." },
+            { type: "text", text: "Pick the foods and drinks in the photo from the list and estimate their portions." },
             { type: "image_url", image_url: { url: `data:image/jpeg;base64,${Buffer.from(clean).toString("base64")}` } },
           ],
         },

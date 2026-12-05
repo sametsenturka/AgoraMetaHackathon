@@ -11,7 +11,7 @@ import { ApiError } from "./errors.ts";
 export function adminApp(): App {
   if (getApps().length > 0) return getApp();
   const projectId = process.env.FIREBASE_PROJECT_ID?.trim();
-  if (!projectId) throw new ApiError(503, "NOT_CONFIGURED", "Sunucuda Firebase proje kimliği tanımlı değil.");
+  if (!projectId) throw new ApiError(503, "NOT_CONFIGURED", "The Firebase project id is not set on the server.");
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
   // Hosting panels store the key on one line with literal "\n".
   const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");

@@ -61,13 +61,13 @@ export default function CheckInScreen() {
     }
   };
 
-  if (setup === undefined) return <Screen edges={['bottom']}>{error ? <Notice tone="error">{error}</Notice> : <Small>Yükleniyor…</Small>}</Screen>;
+  if (setup === undefined) return <Screen edges={['bottom']}>{error ? <Notice tone="error">{error}</Notice> : <Small>Loading…</Small>}</Screen>;
 
   if (setup === null)
     return (
       <Screen edges={['bottom']}>
-        <Notice>Önce kısa anketi doldur: başlangıç skorunu ve günlük hedeflerini belirler.</Notice>
-        <Pill label="Ankete başla" onPress={() => router.replace('/health/setup')} />
+        <Notice>Fill in the short survey first: it sets your starting score and daily targets.</Notice>
+        <Pill label="Start the survey" onPress={() => router.replace('/health/setup')} />
       </Screen>
     );
 
@@ -75,7 +75,7 @@ export default function CheckInScreen() {
     const delta = closed.scoreAfter - closed.scoreBefore;
     return (
       <Screen edges={['bottom']}>
-        <Mono>Bugün kapandı</Mono>
+        <Mono>Today is closed</Mono>
         <H1>
           {Math.round(closed.scoreAfter)}{' '}
           <Text style={{ fontSize: 20, color: delta >= 0 ? C.acc : C.mute }}>
@@ -83,15 +83,15 @@ export default function CheckInScreen() {
             {Math.abs(delta).toFixed(1)})
           </Text>
         </H1>
-        <Small>Bugünün puanı {Math.round(closed.dayScore)}. Skorun her gün o günün puanına doğru küçük bir adım atar.</Small>
+        <Small>Today's points: {Math.round(closed.dayScore)}. Each day your score takes a small step toward that day's points.</Small>
         <Card>
           <DayItems items={closed.items} />
         </Card>
-        <Small>Girilmeyen kalemler mevcut seviyenden sayılır: atlamak ne puan kazandırır ne kaybettirir.</Small>
-        <Pill label="Tamam" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <Small>Items you skip count at your current level: skipping neither gains nor loses points.</Small>
+        <Pill label="Done" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <Ghost
           small
-          label="Günü yeniden aç (demo)"
+          label="Reopen the day (demo)"
           onPress={async () => {
             await reopenToday(uid, closed.scoreBefore);
             setClosed(null);
@@ -105,13 +105,13 @@ export default function CheckInScreen() {
   const e = parsed?.entry;
   const rows: [string, string | undefined][] = e
     ? [
-        ['Uyku', e.sleep ? `${dur(e.sleep.hours)}${e.sleep.bedtime !== undefined ? `, yatış ${hm(e.sleep.bedtime)}` : ''}` : undefined],
-        ['Adım', e.steps?.toLocaleString('tr-TR')],
-        ['Egzersiz', e.exerciseMinutes !== undefined ? `${e.exerciseMinutes} dk` : undefined],
-        ['Su', e.waterMl !== undefined ? `${e.waterMl} ml` : undefined],
-        ['Sigara', e.cigarettes?.toString()],
-        ['Nargile', e.hookahSessions?.toString()],
-        ['Alkol', e.alcoholDrinks !== undefined ? `${e.alcoholDrinks} kadeh` : undefined],
+        ['Sleep', e.sleep ? `${dur(e.sleep.hours)}${e.sleep.bedtime !== undefined ? `, bed ${hm(e.sleep.bedtime)}` : ''}` : undefined],
+        ['Steps', e.steps?.toLocaleString('en-US')],
+        ['Exercise', e.exerciseMinutes !== undefined ? `${e.exerciseMinutes} min` : undefined],
+        ['Water', e.waterMl !== undefined ? `${e.waterMl} ml` : undefined],
+        ['Cigarettes', e.cigarettes?.toString()],
+        ['Hookah', e.hookahSessions?.toString()],
+        ['Alcohol', e.alcoholDrinks !== undefined ? `${e.alcoholDrinks} drinks` : undefined],
       ]
     : [];
 
@@ -119,18 +119,18 @@ export default function CheckInScreen() {
     <Screen edges={['bottom']}>
       {error && <Notice tone="error">{error}</Notice>}
       <Field
-        label="Günün nasıldı? Uyku, adım ya da egzersiz, su, sigara, alkol."
+        label="How was your day? Sleep, steps or exercise, water, smoking, alcohol."
         value={note}
         onChangeText={setNote}
         multiline
         maxLength={1000}
-        placeholder="23:30'da yattım 7'de kalktım, 8000 adım yürüdüm, 2 litre su içtim, sigara yok."
+        placeholder="Went to bed at 23:30, up at 7, walked 8000 steps, drank 2 liters of water, no cigarettes."
       />
-      <Pill label="Günümü oku" onPress={read} loading={busy === 'read'} disabled={!note.trim() || busy !== null} />
+      <Pill label="Read my day" onPress={read} loading={busy === 'read'} disabled={!note.trim() || busy !== null} />
 
       {parsed && (
         <Card>
-          <H3>Anladıklarım</H3>
+          <H3>What I understood</H3>
           {rows.map(([label, value]) => (
             <Row key={label} style={styles.item}>
               <Text style={styles.itemName}>{label}</Text>
@@ -139,15 +139,15 @@ export default function CheckInScreen() {
           ))}
           {parsed.questions.length > 0 && (
             <View style={{ gap: 4 }}>
-              <Mono>Eksik ya da belirsiz</Mono>
+              <Mono>Missing or unclear</Mono>
               {parsed.questions.map((q) => (
                 <Small key={q}>• {q}</Small>
               ))}
-              <Small>Cevapları notuna ekleyip tekrar okut ya da günü böyle kapat.</Small>
+              <Small>Add the answers to your note and read it again, or close the day as is.</Small>
             </View>
           )}
-          <Small>Öğün sekmesinden eklediğin yemekler ve gece kaydın otomatik eklenir.</Small>
-          <Pill label="Günü kapat" onPress={close} loading={busy === 'close'} disabled={busy !== null} />
+          <Small>Meals from the Food tab and your night log are added automatically.</Small>
+          <Pill label="Close the day" onPress={close} loading={busy === 'close'} disabled={busy !== null} />
         </Card>
       )}
     </Screen>

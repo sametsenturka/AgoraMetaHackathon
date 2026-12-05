@@ -30,9 +30,9 @@ import { C, F, num, RADIUS, S, typo } from '@/ui/theme';
 type Period = 7 | 30 | 90;
 
 const PERIODS: readonly { value: Period; label: string }[] = [
-  { value: 7, label: '7 gün' },
-  { value: 30, label: '30 gün' },
-  { value: 90, label: '90 gün' },
+  { value: 7, label: '7 days' },
+  { value: 30, label: '30 days' },
+  { value: 90, label: '90 days' },
 ];
 
 const TABS = METRIC_IDS.map((m) => ({ value: m, label: METRIC[m].tab }));
@@ -40,12 +40,12 @@ const TABS = METRIC_IDS.map((m) => ({ value: m, label: METRIC[m].tab }));
 /** What to do when a period has fewer than two values. */
 const EMPTY: Record<MetricId, { title: string; body: string }> = {
   kalori: {
-    title: 'Bu dönemde yeterli öğün kaydı yok',
-    body: 'Grafik için en az iki bitmiş günün öğünleri gerekir. Yemek sekmesinden öğün ekledikçe günlük kalorin, gün bitince burada görünür.',
+    title: 'Not enough meals logged in this period',
+    body: 'The chart needs meals from at least two finished days. As you add meals in the Food tab, your daily calories show up here once each day ends.',
   },
-  kilo: { title: 'Grafik için en az iki tartı gerekir', body: 'Aşağıdan bugünkü kilonu gir; her gün bir ölçüm kaydedilir.' },
-  nabiz: { title: 'Bu dönemde veri yok', body: 'Nabız için telefon ya da saat bağlantısı henüz yok.' },
-  uyku: { title: 'Bu dönemde yeterli uyku kaydı yok', body: 'Sohbette kaç saat uyuduğunu yaz; günü kapattığında uyku burada görünür.' },
+  kilo: { title: 'The chart needs at least two weigh-ins', body: 'Enter today\'s weight below; one reading is saved per day.' },
+  nabiz: { title: 'No data in this period', body: 'Heart rate needs a phone or watch connection, which is not available yet.' },
+  uyku: { title: 'Not enough sleep logged in this period', body: 'Tell the chat how many hours you slept; it shows up here when you close the day.' },
 };
 
 /** "6 Kasım". */
@@ -66,7 +66,7 @@ function PeriodChips({ value, onChange }: { value: Period; onChange: (p: Period)
             onPress={() => onChange(p.value)}
             hitSlop={{ top: 4, bottom: 4 }}
             accessibilityRole="button"
-            accessibilityLabel={`Son ${p.label}`}
+            accessibilityLabel={`Last ${p.label}`}
             accessibilityState={{ selected: on }}
             style={({ pressed }) => [styles.chip, on && styles.chipOn, pressed && !on && { opacity: 0.6 }]}>
             <Text style={[typo.smallMedium, { color: on ? C.white : C.ink }, on && { fontFamily: F.semibold }]}>{p.label}</Text>
@@ -114,18 +114,18 @@ export default function TrendScreen() {
   const lastKg = headline('kilo', data.series.kilo, today);
   const nightsReached = lastDays(data.series.uyku, 7, today).filter((p) => p.value >= SLEEP_TARGET_H).length;
 
-  const basis = info.latest ? 'son ölçüm' : 'son 7 gün ortalaması';
-  const caption = loading ? 'yükleniyor' : now === null ? (info.latest ? 'henüz ölçüm yok' : 'son 7 günde kayıt yok') : basis;
+  const basis = info.latest ? 'latest reading' : '7-day average';
+  const caption = loading ? 'loading' : now === null ? (info.latest ? 'no readings yet' : 'nothing logged in the last 7 days') : basis;
   const chartLabel =
     points.length >= 2
-      ? `${info.title}${info.sample ? ' (örnek veri)' : ''}, ${dayLong(from)} ile ${dayLong(today)} arası: ` +
-        `${fmt(points[0].value)} ${unit} ile başladı, ${fmt(points[points.length - 1].value)} ${unit} ile bitti`
+      ? `${info.title}${info.sample ? ' (sample data)' : ''}, ${dayLong(from)} to ${dayLong(today)}: ` +
+        `started at ${fmt(points[0].value)} ${unit}, ended at ${fmt(points[points.length - 1].value)} ${unit}`
       : '';
 
   return (
     <Screen gap={14} contentStyle={{ paddingTop: S.md }} overlay={flashNode}>
-      <BackLink label="Bugün" />
-      <H2>Değişimin</H2>
+      <BackLink label="Today" />
+      <H2>Your trends</H2>
       <SegmentBar options={TABS} value={metric} onChange={(m) => router.setParams<'/you/trend/[metric]'>({ metric: m })} />
       {data.error ? <Notice tone="error">{friendlyError(data.error)}</Notice> : null}
 
@@ -143,7 +143,7 @@ export default function TrendScreen() {
                 <Text style={styles.strong}>
                   {formatChange(metric, change)} {unit}
                 </Text>
-                {' 30 günde'}
+                {' in 30 days'}
               </>
             ) : null}
           </Text>
@@ -151,7 +151,7 @@ export default function TrendScreen() {
         {/* Tag aligns itself to the start; the wrapper lets the row put it at the bottom. */}
         {info.sample ? (
           <View>
-            <Tag label="Örnek" />
+            <Tag label="Sample" />
           </View>
         ) : null}
       </View>
@@ -178,9 +178,9 @@ export default function TrendScreen() {
           body={EMPTY[metric].body}
           action={
             metric === 'kalori' ? (
-              <Button label="Öğün ekle" variant="outline" size="md" onPress={() => router.push('/food')} />
+              <Button label="Add a meal" variant="outline" size="md" onPress={() => router.push('/food')} />
             ) : metric === 'uyku' ? (
-              <Button label="Sohbete yaz" variant="outline" size="md" onPress={() => router.push('/chat')} />
+              <Button label="Type in chat" variant="outline" size="md" onPress={() => router.push('/chat')} />
             ) : undefined
           }
         />
@@ -188,26 +188,26 @@ export default function TrendScreen() {
 
       {summary ? (
         <Row gap={S.sm} style={{ alignItems: 'stretch' }}>
-          <StatTile label="Ortalama" value={fmt(summary.avg)} unit={unit} />
-          <StatTile label="En düşük" value={fmt(summary.min)} unit={unit} />
-          <StatTile label="En yüksek" value={fmt(summary.max)} unit={unit} />
+          <StatTile label="Average" value={fmt(summary.avg)} unit={unit} />
+          <StatTile label="Lowest" value={fmt(summary.min)} unit={unit} />
+          <StatTile label="Highest" value={fmt(summary.max)} unit={unit} />
         </Row>
       ) : null}
 
       {metric === 'kalori' ? (
-        <Notice tone="tip" title="Öğün kayıtlarından">
-          Kalori, girdiğin öğünlerden hesaplanır; bugün, gün bitince eklenir. Kaydedilmeyen bir öğün o günün değerini düşürür.
+        <Notice tone="tip" title="From your meal logs">
+          Calories come from the meals you log; today is added once the day ends. A meal you don't log lowers that day's value.
         </Notice>
       ) : null}
-      {metric === 'kilo' ? <Button label="Bugünkü kilonu gir" variant="outline" onPress={() => setWeighing(true)} /> : null}
+      {metric === 'kilo' ? <Button label="Enter today's weight" variant="outline" onPress={() => setWeighing(true)} /> : null}
       {metric === 'nabiz' ? (
-        <Notice tone="tip" title="Örnek veri">
-          Nabız için telefon ya da saat bağlantısı henüz yok; bu grafik örnektir.
+        <Notice tone="tip" title="Sample data">
+          Heart rate needs a phone or watch connection, which is not available yet; this chart is a sample.
         </Notice>
       ) : null}
       {metric === 'uyku' ? (
-        <Notice tone="tip" title="Uyku kayıtlarından">
-          {`Hedefin gecede ${SLEEP_TARGET_H} saat. Son 7 gecenin ${nightsReached} tanesinde hedefe ulaştın.`}
+        <Notice tone="tip" title="From your sleep logs">
+          {`Your target is ${SLEEP_TARGET_H} hours a night. You reached it on ${nightsReached} of the last 7 nights.`}
         </Notice>
       ) : null}
 
@@ -218,7 +218,7 @@ export default function TrendScreen() {
         onClose={() => setWeighing(false)}
         onSaved={(kg) => {
           setWeighing(false);
-          flash(`Kilon kaydedildi: ${n1(kg)} kg`);
+          flash(`Weight saved: ${n1(kg)} kg`);
         }}
       />
     </Screen>

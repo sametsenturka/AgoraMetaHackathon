@@ -8,20 +8,20 @@ import type { EstimatedItem } from './ai';
  * portion (the offline sample, hand-added foods) keep their values.
  */
 
-/** Unit ids from server/lib/foods/data.ts → Turkish. */
+/** Unit ids from server/lib/foods/data.ts → English. */
 export const UNIT_LABELS: Record<string, string> = {
-  porsiyon: 'porsiyon',
-  kase: 'kase',
-  adet: 'adet',
-  dilim: 'dilim',
-  bardak: 'bardak',
-  kutu: 'kutu',
-  sise: 'şişe',
-  fincan: 'fincan',
-  paket: 'paket',
-  yemek_kasigi: 'yemek kaşığı',
-  tatli_kasigi: 'tatlı kaşığı',
-  avuc: 'avuç',
+  porsiyon: 'serving',
+  kase: 'bowl',
+  adet: 'piece',
+  dilim: 'slice',
+  bardak: 'glass',
+  kutu: 'can',
+  sise: 'bottle',
+  fincan: 'cup',
+  paket: 'pack',
+  yemek_kasigi: 'tbsp',
+  tatli_kasigi: 'tsp',
+  avuc: 'handful',
   gram: 'g',
 };
 

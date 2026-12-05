@@ -8,7 +8,7 @@ export function dishName(name: string): string {
   return name.replace(/,\s*\d+(?:[.,]\d+)?\s*[^,]*$/, '').trim() || name;
 }
 
-const lowerFirst = (s: string) => s.charAt(0).toLocaleLowerCase('tr') + s.slice(1);
+const lowerFirst = (s: string) => s.charAt(0).toLocaleLowerCase('en') + s.slice(1);
 
 /**
  * The foods of a meal as one phrase: "Menemen, ekmek, çay" (comma) or "Simit ve çay" (and).
@@ -17,7 +17,7 @@ const lowerFirst = (s: string) => s.charAt(0).toLocaleLowerCase('tr') + s.slice(
 export function foodList(items: readonly { name: string }[], join: 'comma' | 'and' = 'comma'): string {
   const names = items.map((item, i) => (i === 0 ? dishName(item.name) : lowerFirst(dishName(item.name))));
   if (join === 'comma' || names.length < 2) return names.join(', ');
-  return `${names.slice(0, -1).join(', ')} ve ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
 /** Cuts a label to about `max` characters at a word boundary: "Izgara köfte, pilav…". */
@@ -28,5 +28,5 @@ export function clip(s: string, max = 24): string {
     const space = cut.lastIndexOf(' ');
     if (space > max / 2) cut = cut.slice(0, space);
   }
-  return cut.replace(/(\s+ve)?[\s,]*$/, '') + '…';
+  return cut.replace(/(\s+and)?[\s,]*$/, '') + '…';
 }

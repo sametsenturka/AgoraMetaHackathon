@@ -16,9 +16,9 @@ import { watchDays } from '@/services/health';
 import { BackLink, Chip, Notice, Screen } from '@/ui/components';
 import { C, PAD, typo } from '@/ui/theme';
 
-const WHY = 'Skorum neden düştü?';
-const SUMMARY = 'Bu haftayı özetle';
-const CLOSE = 'Günü kapat';
+const WHY = 'Why did my score drop?';
+const SUMMARY = 'Summarize this week';
+const CLOSE = 'Close the day';
 
 /**
  * The chat: questions about the score, notes to log (confirmed before saving), closing the day and
@@ -85,7 +85,7 @@ export default function ChatScreen() {
           value={text}
           onChangeText={setText}
           onSend={submit}
-          placeholder="Sor ya da ne yediğini yaz"
+          placeholder="Ask, or tell me what you ate"
           inputRef={input}
           autoFocus={params.intent === 'log'}
           keepKeyboard
@@ -96,7 +96,7 @@ export default function ChatScreen() {
           <BackLink label="Home" />
         </View>
         <Text style={typo.bodySemibold} accessibilityRole="header">
-          Sohbet
+          Chat
         </Text>
         <View style={styles.side} />
       </View>

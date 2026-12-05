@@ -14,11 +14,11 @@ const empty: LogModelOutput = {
   alcoholDrinks: null,
 };
 const Q = {
-  sleep: "Dün gece kaçta yattın, kaçta kalktın?",
-  activity: "Bugün kaç adım attın ya da kaç dakika egzersiz yaptın?",
-  water: "Bugün ne kadar su içtin?",
-  tobacco: "Bugün kaç sigara içtin?",
-  alcohol: "Bugün alkol aldın mı?",
+  sleep: "What time did you go to bed last night and get up?",
+  activity: "How many steps did you walk or how many minutes did you exercise today?",
+  water: "How much water did you drink today?",
+  tobacco: "How many cigarettes did you smoke today?",
+  alcohol: "Did you drink any alcohol today?",
 };
 const smoker = { tracksTobacco: true };
 const nonSmoker = { tracksTobacco: false };
@@ -54,8 +54,8 @@ test("implausible values are asked again instead of stored", () => {
   assert.equal(r.entry.steps, undefined);
   assert.equal(r.entry.cigarettes, undefined);
   assert.equal(r.entry.waterMl, 1500);
-  assert.ok(r.questions.includes("Adım sayısı için anladığım değer (120000) olağan aralığın dışında. Doğru değeri yazar mısın?"));
-  assert.ok(r.questions.includes("Sigara sayısı için anladığım değer (200) olağan aralığın dışında. Doğru değeri yazar mısın?"));
+  assert.ok(r.questions.includes("The step count I understood (120000) is outside the usual range. Could you write the correct value?"));
+  assert.ok(r.questions.includes("The cigarette count I understood (200) is outside the usual range. Could you write the correct value?"));
   assert.ok(!r.questions.includes(Q.activity));
   assert.ok(!r.questions.includes(Q.water));
 });
@@ -63,7 +63,7 @@ test("implausible values are asked again instead of stored", () => {
 test("a sleep span over 16 hours and non-clock times are not stored", () => {
   const long = normalizeLog({ ...empty, bedtime: "20:00", wakeTime: "14:00" }, nonSmoker);
   assert.equal(long.entry.sleep, undefined);
-  assert.equal(long.questions[0], "Uyku süresi için anladığım değer (18) olağan aralığın dışında. Doğru değeri yazar mısın?");
+  assert.equal(long.questions[0], "The sleep duration I understood (18) is outside the usual range. Could you write the correct value?");
   const vague = normalizeLog({ ...empty, bedtime: "gece", wakeTime: "25:00" }, nonSmoker);
   assert.equal(vague.entry.sleep, undefined);
   assert.equal(vague.questions[0], Q.sleep);

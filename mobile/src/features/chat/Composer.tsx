@@ -39,7 +39,7 @@ export function Composer({
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor={C.faint}
-          accessibilityLabel="Mesajın"
+          accessibilityLabel="Your message"
           returnKeyType="send"
           submitBehavior={keepKeyboard ? 'submit' : 'blurAndSubmit'}
           onSubmitEditing={submit}
@@ -51,13 +51,13 @@ export function Composer({
           onPress={submit}
           disabled={empty}
           accessibilityRole="button"
-          accessibilityLabel="Gönder"
+          accessibilityLabel="Send"
           accessibilityState={{ disabled: empty }}
           style={({ pressed }) => [styles.send, empty && { opacity: 0.4 }, pressed && { opacity: 0.7 }]}>
-          <Text style={[typo.bodyMedium, { color: C.white }]}>Gönder</Text>
+          <Text style={[typo.bodyMedium, { color: C.white }]}>Send</Text>
         </Pressable>
       </View>
-      <Text style={typo.small}>Alışkanlıklar hakkında konuşur. İlaç, doz ve teşhis için doktora sor.</Text>
+      <Text style={typo.small}>Talks about habits. Ask a doctor about medication, doses and diagnosis.</Text>
     </View>
   );
 }

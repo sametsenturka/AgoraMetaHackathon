@@ -25,7 +25,7 @@ export const POST = route(
       maxTokens: 300,
       messages: [
         { role: "system", content: LOG_SYSTEM_PROMPT },
-        { role: "user", content: `Günlük not:\n"""\n${redact(text).replace(/"""/g, '"')}\n"""` },
+        { role: "user", content: `Daily note:\n"""\n${redact(text).replace(/"""/g, '"')}\n"""` },
       ],
     });
     return Response.json({ ...normalizeLog(data, { tracksTobacco }), model });

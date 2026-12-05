@@ -45,16 +45,16 @@ export interface MealEstimate {
 
 const SAMPLE_MEALS: MealItem[][] = [
   [
-    { name: 'Tavuk dürüm', kcal: 520, protein: 32, carbs: 48, fat: 21 },
-    { name: 'Ayran, 250 ml', kcal: 95, protein: 5, carbs: 7, fat: 5 },
+    { name: 'Chicken wrap', kcal: 520, protein: 32, carbs: 48, fat: 21 },
+    { name: 'Ayran (yogurt drink), 250 ml', kcal: 95, protein: 5, carbs: 7, fat: 5 },
   ],
   [
     { name: 'Latte, 350 ml', kcal: 190, protein: 10, carbs: 18, fat: 7 },
     { name: 'Simit', kcal: 280, protein: 9, carbs: 52, fat: 4 },
   ],
   [
-    { name: 'Mercimek çorbası', kcal: 230, protein: 12, carbs: 34, fat: 5 },
-    { name: 'Ekmek, 2 dilim', kcal: 160, protein: 6, carbs: 30, fat: 2 },
+    { name: 'Lentil soup', kcal: 230, protein: 12, carbs: 34, fat: 5 },
+    { name: 'Bread, 2 slices', kcal: 160, protein: 6, carbs: 30, fat: 2 },
   ],
 ];
 
@@ -68,7 +68,7 @@ async function mockEstimate(photo: MealPhoto): Promise<MealEstimate> {
     totalKcal: items.reduce((s, i) => s + i.kcal, 0),
     confidence: 'low',
     model: 'mock',
-    note: 'Örnek tahmin: sunucu bağlı değil.',
+    note: 'Sample estimate: the server is not connected.',
   };
 }
 

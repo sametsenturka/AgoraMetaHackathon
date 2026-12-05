@@ -48,7 +48,7 @@ export default function FriendsScreen() {
   const cheer = async () => {
     setError(null);
     try {
-      if ((await shareOrCopy(cheerRisers(risers))) === 'copied') flash('Tebrik mesajı panoya kopyalandı');
+      if ((await shareOrCopy(cheerRisers(risers))) === 'copied') flash('Congrats message copied to clipboard');
     } catch (e) {
       setError(e);
     }
@@ -60,7 +60,7 @@ export default function FriendsScreen() {
         <View style={styles.section}>
           <Row style={styles.head}>
             <H2>Friends</H2>
-            <HeaderLink label="+ Arkadaş ekle" accessibilityLabel="Arkadaş ekle" onPress={() => router.push('/friends/add')} />
+            <HeaderLink label="+ Add friend" accessibilityLabel="Add friend" onPress={() => router.push('/friends/add')} />
           </Row>
           {risers.length > 0 ? (
             <View style={styles.banner}>
@@ -76,8 +76,8 @@ export default function FriendsScreen() {
           {items.length > 0 ? (
             <>
               <Row style={styles.captions}>
-                <Text style={styles.caption}>Sıra ve isim</Text>
-                <Text style={styles.caption}>Dünden fark, skor</Text>
+                <Text style={styles.caption}>Rank and name</Text>
+                <Text style={styles.caption}>Change since yesterday, score</Text>
               </Row>
               <RankList items={items} />
             </>
@@ -86,19 +86,19 @@ export default function FriendsScreen() {
             <Loading />
           ) : friends.length === 0 && unscored === 0 ? (
             <EmptyState
-              title="Henüz arkadaşın yok"
-              body="Davet linkini paylaş ya da adıyla bul. Arkadaşların skorlarıyla burada sıralanır."
-              action={<Button label="Arkadaş ekle" size="md" onPress={() => router.push('/friends/add')} />}
+              title="No friends yet"
+              body="Share your invite link or find people by name. Your friends are ranked here by score."
+              action={<Button label="Add friend" size="md" onPress={() => router.push('/friends/add')} />}
             />
           ) : null}
-          {!ranking.loading && unscored > 0 ? <Small>{unscored} arkadaşının henüz skoru yok; skoru olmayanlar sıralamada görünmez.</Small> : null}
-          {friends.some((r) => r.demo) ? <Small>Demo hesabı: bazı arkadaşlar örnek kişilerdir.</Small> : null}
+          {!ranking.loading && unscored > 0 ? <Small>{unscored} of your friends have no score yet; people without a score don't appear in the ranking.</Small> : null}
+          {friends.some((r) => r.demo) ? <Small>Demo account: some friends are sample people.</Small> : null}
         </View>
 
         <View style={styles.section}>
           <Row style={styles.head}>
             <H2>Groups</H2>
-            <HeaderLink label="+ Gruba katıl" accessibilityLabel="Gruba katıl" onPress={() => router.push('/friends/join')} />
+            <HeaderLink label="+ Join group" accessibilityLabel="Join a group" onPress={() => router.push('/friends/join')} />
           </Row>
           {memberships.error ? (
             <Notice tone="error">{friendlyError(memberships.error)}</Notice>
@@ -117,12 +117,12 @@ export default function FriendsScreen() {
                   />
                 ))}
               </View>
-              <Small>Kurum grupları şimdilik örnek veriyle çalışıyor.</Small>
+              <Small>Organization groups use sample data for now.</Small>
             </>
           ) : (
             <Card>
-              <Small style={{ color: C.ink }}>Henüz bir gruba katılmadın. Kurumunun verdiği QR kod ya da davet koduyla katılabilirsin.</Small>
-              <Button label="Gruba katıl" variant="outline" size="md" onPress={() => router.push('/friends/join')} />
+              <Small style={{ color: C.ink }}>You haven't joined a group yet. You can join with a QR code or invite code from your organization.</Small>
+              <Button label="Join a group" variant="outline" size="md" onPress={() => router.push('/friends/join')} />
             </Card>
           )}
         </View>
@@ -135,14 +135,14 @@ export default function FriendsScreen() {
 /** A joined group: initials, name, size (or your place in a large group), "Lider", the average. */
 function GroupItem({ group, profile, last, onPress }: { group: Group; profile: UserProfile | null; last: boolean; onPress: () => void }) {
   const standing = myStanding(group, profile);
-  const sub = group.spread && standing ? `${n0(group.size)} kişi · ${standing.myRank}. sıradasın` : `${group.org} · ${n0(group.size)} kişi`;
-  const label = [group.name, sub, standing?.leader ? 'lidersin' : null, standing ? `ortalama ${standing.average}` : null].filter(Boolean).join(', ');
+  const sub = group.spread && standing ? `${n0(group.size)} people · you are #${standing.myRank}` : `${group.org} · ${n0(group.size)} people`;
+  const label = [group.name, sub, standing?.leader ? 'you lead' : null, standing ? `average ${standing.average}` : null].filter(Boolean).join(', ');
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityHint="Grubu açar"
+      accessibilityHint="Opens the group"
       style={({ pressed }) => [styles.groupRow, !last && styles.line, pressed && { opacity: 0.6 }]}>
       <Initials text={group.initials} />
       <View style={styles.groupText}>
@@ -155,13 +155,13 @@ function GroupItem({ group, profile, last, onPress }: { group: Group; profile: U
       </View>
       {standing?.leader ? (
         <View>
-          <Tag label="Lider" tone="yellow" />
+          <Tag label="Leader" tone="yellow" />
         </View>
       ) : null}
       {standing ? (
         <View style={styles.average}>
           <Text style={[typo.body, styles.tabular]}>{standing.average}</Text>
-          <Text style={styles.averageLabel}>ortalama</Text>
+          <Text style={styles.averageLabel}>average</Text>
         </View>
       ) : null}
       <Text style={[typo.body, { color: C.mute }]}>›</Text>

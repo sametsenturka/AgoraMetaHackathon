@@ -12,7 +12,7 @@ export const userDoc = (uid: string) => doc(db, 'users', uid);
 export async function ensureProfile(uid: string, displayName: string, persona: UserProfile['persona'] = null): Promise<void> {
   const ref = userDoc(uid);
   if ((await getDoc(ref)).exists()) return;
-  const name = displayName.trim() || 'Kullanıcı';
+  const name = displayName.trim() || 'User';
   await setDoc(ref, {
     displayName: name,
     avatar: name.charAt(0).toUpperCase(),

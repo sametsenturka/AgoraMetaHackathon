@@ -103,7 +103,7 @@ export function TrendChart({
             <G>
               <Line x1={LEFT} y1={ty} x2={width - RIGHT} y2={ty} stroke={C.mute} strokeWidth={1} strokeDasharray="4 4" />
               <SvgText x={LEFT + 4} y={ty - 5} fill={C.mute} {...LABEL}>
-                {`Hedef ${target.label}`}
+                {`Target ${target.label}`}
               </SvgText>
             </G>
           ) : null}
